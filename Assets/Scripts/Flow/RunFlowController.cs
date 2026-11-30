@@ -33,7 +33,16 @@ namespace COMP4122.Flow
 
         [SerializeField, Min(1)] private int acts = FlowContent.Acts;
         [SerializeField, Min(2)] private int rowsPerAct = FlowContent.RowsPerAct;
-        [SerializeField, Min(0f)] private float enemyHealthGrowthPerAct = 0.35f;
+
+        [Header("Difficulty")]
+        [SerializeField, Min(0.1f), Tooltip("Enemy health multiplier in act 1. 0.5 lets the starting wand kill grunts in one bolt.")]
+        private float enemyHealthScaleAct1 = 0.5f;
+
+        [SerializeField, Min(0f), Tooltip("Added to the enemy health multiplier for each act after the first.")]
+        private float enemyHealthGrowthPerAct = 0.3f;
+
+        [SerializeField, Range(0.1f, 1f), Tooltip("Multiplies all damage the player takes, before items and evolutions.")]
+        private float playerDamageTakenScale = 0.7f;
 
         public event Action<IReadOnlyList<ShopOfferViewData>> ShopOpened;
         public event Action<ShopPurchaseResult> ShopPurchaseResolved;
@@ -169,6 +178,7 @@ namespace COMP4122.Flow
             MetaSave.Save(meta, savePath);
 
             stats.CaptureBase(weapon, controller, health);
+            stats.SetBase(StatId.DamageTaken, playerDamageTakenScale);
             if (meta.MetaHealthBonus > 0f)
             {
                 stats.AddModifiers(new[] { StatModifier.Add(StatId.MaxHealth, meta.MetaHealthBonus) });
@@ -278,7 +288,7 @@ namespace COMP4122.Flow
                 tier++;
             }
 
-            float healthScale = 1f + (enemyHealthGrowthPerAct * (Act - 1));
+            float healthScale = enemyHealthScaleAct1 + (enemyHealthGrowthPerAct * (Act - 1));
             SetPlayerActive(true);
             waveDirector.StartWave(node.Row + 1, map.Rows + 1, tier, healthScale);
 
@@ -357,9 +367,9 @@ namespace COMP4122.Flow
             return new EnemyStats
             {
                 id = "elite",
-                maxHealth = 90f,
-                moveSpeed = 2.1f,
-                contactDamage = 12f,
+                maxHealth = 120f,
+                moveSpeed = 2.0f,
+                contactDamage = 9f,
                 contactRange = 0.9f,
                 attackInterval = 0.9f,
                 knockbackResistance = 0.6f,
@@ -375,9 +385,9 @@ namespace COMP4122.Flow
             return new EnemyStats
             {
                 id = "boss",
-                maxHealth = 700f,
-                moveSpeed = 1.7f,
-                contactDamage = 20f,
+                maxHealth = 1000f,
+                moveSpeed = 1.5f,
+                contactDamage = 14f,
                 contactRange = 1.25f,
                 attackInterval = 1f,
                 knockbackResistance = 0.9f,
