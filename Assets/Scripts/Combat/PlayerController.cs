@@ -29,6 +29,13 @@ namespace COMP4122.Combat
         /// <summary>Normalized input direction for the current frame; zero when standing still.</summary>
         public Vector2 MoveDirection => moveDirection;
 
+        /// <summary>Movement speed in world units per second; set by B's stat system.</summary>
+        public float MoveSpeed
+        {
+            get => moveSpeed;
+            set => moveSpeed = Mathf.Max(0f, value);
+        }
+
         /// <summary>Lets the run state freeze the player without disabling the component.</summary>
         public bool InputEnabled { get; set; } = true;
 

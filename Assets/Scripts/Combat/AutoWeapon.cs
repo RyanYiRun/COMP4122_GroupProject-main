@@ -22,8 +22,26 @@ namespace COMP4122.Combat
         [SerializeField, Min(1)] private int projectilePrewarm = 64;
         [SerializeField, Min(1)] private int projectileCapacity = 128;
 
+        [Header("Volley")]
+        [SerializeField, Min(1)] private int projectilesPerShot = 1;
+        [SerializeField, Min(0f)] private float spreadDegrees = 12f;
+
         private ComponentPool<Projectile> projectiles;
         private float cooldown;
+
+        // Tunables exposed for B's stat system (shop items and evolutions).
+        public float Damage { get => damage; set => damage = Mathf.Max(0f, value); }
+
+        public float FireInterval { get => fireInterval; set => fireInterval = Mathf.Max(0.05f, value); }
+
+        public float Range { get => range; set => range = Mathf.Max(0.1f, value); }
+
+        public float Knockback { get => knockback; set => knockback = Mathf.Max(0f, value); }
+
+        public float ProjectileSpeed { get => projectileSpeed; set => projectileSpeed = Mathf.Max(0.1f, value); }
+
+        /// <summary>Projectiles per shot, fanned out by spreadDegrees around the aim direction.</summary>
+        public int ProjectilesPerShot { get => projectilesPerShot; set => projectilesPerShot = Mathf.Max(1, value); }
 
         private void Awake()
         {
@@ -53,16 +71,23 @@ namespace COMP4122.Combat
                 return;
             }
 
-            Projectile projectile = projectiles.Get();
-            if (projectile == null)
+            Vector2 origin = transform.position;
+            Vector2 aim = ((Vector2)nearest.transform.position - origin).normalized;
+            float firstAngle = -0.5f * (projectilesPerShot - 1) * spreadDegrees;
+
+            for (int i = 0; i < projectilesPerShot; i++)
             {
-                return;
+                Projectile projectile = projectiles.Get();
+                if (projectile == null)
+                {
+                    break;
+                }
+
+                projectile.Bind(projectiles.Release);
+                Vector2 direction = Quaternion.Euler(0f, 0f, firstAngle + (i * spreadDegrees)) * aim;
+                projectile.Fire(origin, direction, projectileSpeed, damage, knockback, projectileLifetime);
             }
 
-            projectile.Bind(projectiles.Release);
-            Vector2 origin = transform.position;
-            Vector2 direction = ((Vector2)nearest.transform.position - origin).normalized;
-            projectile.Fire(origin, direction, projectileSpeed, damage, knockback, projectileLifetime);
             cooldown = fireInterval;
         }
     }

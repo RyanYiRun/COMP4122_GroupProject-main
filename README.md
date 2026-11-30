@@ -12,7 +12,7 @@ Controls: **WASD** to move. Weapons fire automatically at the nearest enemy.
 
 ## What is playable now (combat vertical slice)
 
-- 3 waves × 60 s per level, enemies spawn from the screen edges.
+- 60 s per combat node, driven by B's run flow; enemies spawn from the screen edges.
 - Player: 100 HP, 0.5 s invulnerability after a hit, clamped to a 19.2 × 10.8 playfield.
 - Three enemy types: **Grunt** (red, tanky), **Runner** (orange, fast and fragile),
   **Brute** (purple, slow and heavy, from wave 2).
@@ -23,14 +23,14 @@ Controls: **WASD** to move. Weapons fire automatically at the nearest enemy.
 - Killing enemies drops coins; coins are magnetised and collected on contact.
 - HUD (C's `HudPresenter`) is driven by the real run state through
   `IRunHudEventSource`; the preview harness is disabled in the scene.
-- Death freezes the run (`Time.timeScale = 0`).
+- Death freezes the run (`Time.timeScale = 0`); B's run-over screen offers **New Run**.
 
 ## Folder ownership (do not cross-edit)
 
 | Owner | Files |
 |---|---|
 | A (combat / integration) | `Assets/Scripts/Combat/`, `Assets/Sprites/Combat/`, `Assets/Prefabs/Combat/`, `Assets/Scenes/SampleScene.unity` |
-| B (flow / data) | run state machine, node map, shop economy, evolution data, save |
+| B (flow / data) | `Assets/Scripts/Flow/` (run state machine, node map, shop economy, evolution data, save) |
 | C (presentation / UI) | `Assets/Scripts/UI/`, `Assets/Art/`, `Assets/Audio/`, `Assets/Prefabs/UI/` |
 
 `Assets/Scripts/Combat/Editor/CombatSceneSetup.cs` is an editor-only tool that
@@ -49,6 +49,38 @@ Menu: **Tools > Combat > Build Prototype Scene**. It never ships in a build.
 - `RunHudSource` / `HudBinder` — aggregate game state into `HudSnapshot` and bind C's HUD.
 - `RunDeathHandler` — freezes the run on death.
 - `ComponentPool<T>` — prewarmed component pool; no runtime Instantiate/Destroy.
+
+## Run flow (B)
+
+The scene's `RunFlow` object drives the whole run:
+map → node → shop after every fight → map … → boss → evolution → next act.
+3 acts × 6 rows + boss, about 1 minute per fight.
+
+- `RunFlowController`: state machine. Implements C's `IRunFlowUiEvents`/`IRunFlowUiCommands`
+  (shop, evolution) and B's `IRunMapEvents`/`IRunMapCommands` (`RunMapContracts.cs`).
+- `NodeMap`: generator for the branching act map (Battle, Elite, Event, Shop, Boss).
+  The first row is always Battle, a shop never follows a shop, and every node leads to the boss.
+- `ShopEconomy`: 3 random offers from the unlocked pool. Prices rise 30% per act.
+  Each offer sells once. B validates every purchase.
+- `FlowData.cs`: all content as plain C# data (shop items, evolution tree, events, achievements).
+- `PlayerStats`: base stats plus modifiers, pushed to A's weapon, movement and health.
+- `MetaSave`: progress across runs, stored in `evoture_meta.json` under
+  `Application.persistentDataPath`. It holds unlocks and a capped +20 max-HP track.
+  The file is written atomically, and a corrupt file is backed up and reset.
+- `TempRouteMapGui`: temporary IMGUI route picker and run-over screen. Remove it once
+  C binds a real map view to `IRunMapEvents`.
+
+Editor tools:
+- **Tools > Flow > Add Run Flow To Scene** adds RunFlow, Shop and Evolution to the open scene.
+  It turns off the preview harnesses and extra EventSystems. It is idempotent.
+- **Tools > Flow > Run Self-Check** checks map, stat, shop, evolution-data and save logic.
+
+Hooks B added to A's combat code (agreed exception to folder ownership):
+- `WaveDirector`: `ExternallyDriven`, `StartWave(...)`, `SpawnExtra(stats)`, `ClearField()`,
+  `WaveEnded`, `WaveActive`. With `ExternallyDriven` false it behaves exactly as before.
+- `Enemy.Spawn(..., healthScale = 1)` and `Coin.CollectNow()`.
+- `AutoWeapon`: public stat properties and `ProjectilesPerShot` (fan spread).
+- `PlayerController.MoveSpeed`, `PlayerHealth.DamageTakenMultiplier` and `SetMaximumHealth`.
 
 ## Build
 

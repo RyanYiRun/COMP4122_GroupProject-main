@@ -29,7 +29,28 @@ namespace COMP4122.Combat
 
         public bool IsDead => CurrentHealth <= 0f;
 
+        /// <summary>Multiplies incoming damage; set by B's stat system (armour items, evolutions).</summary>
+        public float DamageTakenMultiplier { get; set; } = 1f;
+
         private float invulnerableUntil;
+
+        /// <summary>
+        /// Changes maximum health. Raising it also raises current health by the same amount;
+        /// lowering it clamps current health. Never kills the player.
+        /// </summary>
+        public void SetMaximumHealth(float value)
+        {
+            if (IsDead)
+            {
+                return;
+            }
+
+            float newMaximum = Mathf.Max(1f, value);
+            float gain = Mathf.Max(0f, newMaximum - maximumHealth);
+            maximumHealth = newMaximum;
+            CurrentHealth = Mathf.Clamp(CurrentHealth + gain, 1f, maximumHealth);
+            HealthChanged?.Invoke(CurrentHealth, maximumHealth);
+        }
 
         private void Awake()
         {
@@ -46,7 +67,7 @@ namespace COMP4122.Combat
             }
 
             invulnerableUntil = Time.time + invulnerabilityDuration;
-            CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
+            CurrentHealth = Mathf.Max(0f, CurrentHealth - (amount * Mathf.Max(0f, DamageTakenMultiplier)));
             HealthChanged?.Invoke(CurrentHealth, maximumHealth);
 
             if (CurrentHealth <= 0f)
