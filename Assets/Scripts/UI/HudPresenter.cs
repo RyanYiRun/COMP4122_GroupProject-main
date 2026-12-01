@@ -76,7 +76,7 @@ namespace COMP4122.UI
             subscribed = false;
         }
 
-        private void HandleHudChanged(HudSnapshot snapshot)
+private void HandleHudChanged(HudSnapshot snapshot)
         {
             if (snapshot == null)
             {
@@ -84,7 +84,11 @@ namespace COMP4122.UI
                 return;
             }
 
-            if (hudCanvas == null || timerPanel == null ||
+            GameObject healthPanel = healthSlider != null && healthSlider.transform.parent != null
+                ? healthSlider.transform.parent.gameObject
+                : null;
+
+            if (hudCanvas == null || timerPanel == null || healthPanel == null ||
                 healthSlider == null || healthText == null || coinsText == null || waveText == null)
             {
                 Debug.LogError("HudPresenter has missing UI references and cannot display the HUD snapshot.", this);
@@ -92,6 +96,7 @@ namespace COMP4122.UI
             }
 
             hudCanvas.enabled = snapshot.ShowRunHud;
+            healthPanel.SetActive(snapshot.ShowCombatTimer);
             timerPanel.SetActive(snapshot.ShowCombatTimer);
             healthSlider.minValue = 0f;
             healthSlider.maxValue = snapshot.MaximumHealth;

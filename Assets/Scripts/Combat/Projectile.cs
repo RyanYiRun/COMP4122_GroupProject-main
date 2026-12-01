@@ -74,11 +74,10 @@ namespace COMP4122.Combat
             releaseToPool?.Invoke(this);
         }
 
-        private Enemy FindHit(Vector2 position)
+private Enemy FindHit(Vector2 position)
         {
             Enemy best = null;
             float bestSqr = float.MaxValue;
-            float radiusSqr = hitRadius * hitRadius;
             var active = Enemy.Active;
 
             for (int i = 0; i < active.Count; i++)
@@ -89,6 +88,8 @@ namespace COMP4122.Combat
                     continue;
                 }
 
+                float combinedRadius = hitRadius + enemy.BodyRadius;
+                float radiusSqr = combinedRadius * combinedRadius;
                 float sqr = ((Vector2)enemy.transform.position - position).sqrMagnitude;
                 if (sqr <= radiusSqr && sqr < bestSqr)
                 {

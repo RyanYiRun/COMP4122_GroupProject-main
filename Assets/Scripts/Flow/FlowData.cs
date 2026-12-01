@@ -155,8 +155,7 @@ namespace COMP4122.Flow
 
         public static readonly ShopItemDef[] ShopItems =
         {
-            new ShopItemDef("potion", "Healing Potion", "Restore 30 health.", 20, 30f, null),
-            new ShopItemDef("whetstone", "Whetstone", "+2 wand damage.", 35, 0f, new[] { StatModifier.Add(StatId.Damage, 2f) }),
+                        new ShopItemDef("whetstone", "Whetstone", "+2 wand damage.", 35, 0f, new[] { StatModifier.Add(StatId.Damage, 2f) }),
             new ShopItemDef("quick_draw", "Quick Draw", "Fire 12% faster.", 40, 0f, new[] { StatModifier.Mul(StatId.FireInterval, 0.88f) }),
             new ShopItemDef("boots", "Swift Boots", "+0.8 move speed.", 30, 0f, new[] { StatModifier.Add(StatId.MoveSpeed, 0.8f) }),
             new ShopItemDef("heart", "Heart Charm", "+20 max health.", 40, 0f, new[] { StatModifier.Add(StatId.MaxHealth, 20f) }),
@@ -166,7 +165,7 @@ namespace COMP4122.Flow
                 new[] { StatModifier.Add(StatId.ProjectilesPerShot, 1f), StatModifier.Mul(StatId.Damage, 0.85f) }),
             new ShopItemDef("iron_skin", "Iron Skin", "Take 15% less damage.", 50, 0f,
                 new[] { StatModifier.Mul(StatId.DamageTaken, 0.85f) }, "iron_skin"),
-            new ShopItemDef("elixir", "Grand Elixir", "Restore 60 health, +10 max health.", 45, 60f,
+            new ShopItemDef("elixir", "Grand Elixir", "+10 max health.", 45, 0f,
                 new[] { StatModifier.Add(StatId.MaxHealth, 10f) }, "elixir"),
         };
 

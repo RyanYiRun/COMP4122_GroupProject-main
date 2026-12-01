@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 4399860793982029804}
   - component: {fileID: 5282831615335085415}
   - component: {fileID: 1592430015776786281}
+  - component: {fileID: 3235434144659071275}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -76,7 +77,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 10
-  m_Sprite: {fileID: 21300000, guid: 0151a227fc3c0254484e49cd87912d04, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b638129463a94c045b4ce1d4fa286cf0, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -139,3 +140,24 @@ MonoBehaviour:
   projectileCapacity: 128
   projectilesPerShot: 1
   spreadDegrees: 12
+--- !u!95 &3235434144659071275
+Animator:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3485723288489201487}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 3700974dc617ae344942729b408626d1, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0

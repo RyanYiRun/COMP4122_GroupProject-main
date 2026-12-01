@@ -25,8 +25,7 @@ namespace COMP4122.UI
         private IRunMapCommands commands;
         private bool subscribed;
         private bool setupValid;
-
-        private void Awake()
+        private void Awake()
         {
             setupValid = panel != null &&
                          mapArea != null &&
