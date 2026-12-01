@@ -48,6 +48,8 @@ Menu: **Tools > Combat > Build Prototype Scene**. It never ships in a build.
 - `AutoWeapon` / `Projectile` — nearest-target auto attack with a fixed-size projectile pool.
 - `OrbitalBlades` — second weapon: blades orbit the player and hit on contact with a per-enemy
   cooldown. Locked in act 1, unlocked from act 2 onward by the run flow.
+- `ShockwaveWeapon` — third weapon: a ring expands from the player every 3.5 s and damages
+  everything it passes. Unlocked from act 3 onward.
 - `CharacterBob` — tutorial-style squash and stretch: breathing while idle, a bounce while
   moving, layered on top of the Animator's sprite clips.
 - `WaveDirector` — one timed wave per node, longer the further the row sits in the act,
