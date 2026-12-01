@@ -82,6 +82,7 @@ namespace COMP4122.Combat.EditorTools
             WaveDirector waves = systems.AddComponent<WaveDirector>();
             RunHudSource hudSource = systems.AddComponent<RunHudSource>();
             systems.AddComponent<EnemySeparation>();
+            systems.AddComponent<UiEventSystemBootstrap>();
             RunDeathHandler deathHandler = systems.AddComponent<RunDeathHandler>();
             SetReference(deathHandler, "playerHealth", playerHealth);
             SetReference(deathHandler, "playerController", playerController);
@@ -151,11 +152,11 @@ namespace COMP4122.Combat.EditorTools
 
             array.arraySize = 3;
 
-            SetEnemyType(array.GetArrayElementAtIndex(0), "grunt", 12f, 2.4f, 5f, 0.8f, 0.3f, 0.6f,
+            SetEnemyType(array.GetArrayElementAtIndex(0), "grunt", 3f, 2.4f, 5f, 0.8f, 0.3f, 0.6f,
                 new Color32(232, 93, 93, 255), 1, 1, 1f);
-            SetEnemyType(array.GetArrayElementAtIndex(1), "runner", 9f, 3.8f, 3f, 0.7f, 0.24f, 0.45f,
+            SetEnemyType(array.GetArrayElementAtIndex(1), "runner", 1f, 3.8f, 3f, 0.7f, 0.24f, 0.45f,
                 new Color32(242, 169, 59, 255), 1, 1, 0.7f);
-            SetEnemyType(array.GetArrayElementAtIndex(2), "brute", 34f, 1.5f, 9f, 1.1f, 0.45f, 1f,
+            SetEnemyType(array.GetArrayElementAtIndex(2), "brute", 8f, 1.5f, 9f, 1.1f, 0.45f, 1f,
                 new Color32(162, 75, 201, 255), 3, 2, 0.35f);
 
             serialized.ApplyModifiedPropertiesWithoutUndo();
@@ -229,9 +230,9 @@ namespace COMP4122.Combat.EditorTools
             AutoWeapon weapon = root.AddComponent<AutoWeapon>();
             SetReference(weapon, "projectilePrefab", projectilePrefab);
             SetFloat(weapon, "range", 9f);
-            SetFloat(weapon, "fireInterval", 0.3f);
+            SetFloat(weapon, "fireInterval", 0.35f);
             SetFloat(weapon, "projectileSpeed", 15f);
-            SetFloat(weapon, "damage", 6f);
+            SetFloat(weapon, "damage", 2f);
             SetFloat(weapon, "knockback", 4f);
 
             return root;
@@ -248,7 +249,7 @@ namespace COMP4122.Combat.EditorTools
 
             Enemy enemy = root.AddComponent<Enemy>();
             SetReference(enemy, "bodyRenderer", renderer);
-            SetFloat(enemy, "defaultStats.maxHealth", 12f);
+            SetFloat(enemy, "defaultStats.maxHealth", 3f);
             SetFloat(enemy, "defaultStats.moveSpeed", 2.4f);
             SetFloat(enemy, "defaultStats.contactDamage", 6f);
             SetFloat(enemy, "defaultStats.contactRange", 0.75f);

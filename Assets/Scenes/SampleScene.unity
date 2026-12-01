@@ -136,6 +136,7 @@ GameObject:
   - component: {fileID: 108174523}
   - component: {fileID: 108174522}
   - component: {fileID: 108174521}
+  - component: {fileID: 108174527}
   m_Layer: 0
   m_Name: Systems
   m_TagString: Untagged
@@ -212,7 +213,7 @@ MonoBehaviour:
   spawnIntervalDecreasePerWave: 0.05
   enemyTypes:
   - id: grunt
-    maxHealth: 12
+    maxHealth: 3
     moveSpeed: 2.4
     contactDamage: 5
     contactRange: 0.75
@@ -226,7 +227,7 @@ MonoBehaviour:
     minWave: 1
     spawnWeight: 1
   - id: runner
-    maxHealth: 9
+    maxHealth: 1
     moveSpeed: 3.8
     contactDamage: 3
     contactRange: 0.75
@@ -240,7 +241,7 @@ MonoBehaviour:
     minWave: 1
     spawnWeight: 0.7
   - id: brute
-    maxHealth: 34
+    maxHealth: 8
     moveSpeed: 1.5
     contactDamage: 9
     contactRange: 0.9
@@ -288,6 +289,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &108174527
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 108174520}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11e24d5391491fd46a665eb9933c8c2c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -766,7 +779,9 @@ MonoBehaviour:
   seed: 0
   acts: 3
   rowsPerAct: 6
-  enemyHealthGrowthPerAct: 0.35
+  enemyHealthScaleAct1: 1
+  enemyHealthGrowthPerAct: 0.25
+  playerDamageTakenScale: 0.7
 --- !u!4 &1778132021
 Transform:
   m_ObjectHideFlags: 0

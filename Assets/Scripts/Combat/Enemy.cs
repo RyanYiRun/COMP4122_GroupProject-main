@@ -14,7 +14,7 @@ namespace COMP4122.Combat
         [Tooltip("Stable id used by waves, drops and saves.")]
         public string id = "slime";
 
-        [Min(1f)] public float maxHealth = 12f;
+        [Min(1f)] public float maxHealth = 3f;
 
         [Min(0f)] public float moveSpeed = 2.4f;
 

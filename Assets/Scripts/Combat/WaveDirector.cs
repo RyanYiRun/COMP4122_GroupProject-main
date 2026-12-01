@@ -247,7 +247,8 @@ namespace COMP4122.Combat
             }
 
             enemy.Died += HandleEnemyDied;
-            enemy.Spawn(RandomEdgePosition(), PickEnemyType(), playerTransform, playerHealth, enemyHealthScale);
+            float waveScale = 1f + ((CurrentWave - 1) * 0.33f);
+            enemy.Spawn(RandomEdgePosition(), PickEnemyType(), playerTransform, playerHealth, enemyHealthScale * waveScale);
         }
 
         private EnemyStats PickEnemyType()
