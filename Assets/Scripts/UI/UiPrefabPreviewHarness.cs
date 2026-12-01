@@ -26,6 +26,7 @@ namespace COMP4122.UI
         public event Action<HudSnapshot> HudChanged;
         public event Action<IReadOnlyList<ShopOfferViewData>> ShopOpened;
         public event Action<ShopPurchaseResult> ShopPurchaseResolved;
+        public event Action<ShopRerollViewData> ShopRerollChanged;
         public event Action ShopClosed;
         public event Action<IReadOnlyList<EvolutionOptionViewData>> EvolutionOpened;
         public event Action EvolutionClosed;
@@ -48,6 +49,7 @@ namespace COMP4122.UI
                 shopPresenter.Bind(this, this);
                 Play(openClip);
                 ShopOpened?.Invoke(BuildPreviewShopOffers());
+                ShopRerollChanged?.Invoke(new ShopRerollViewData(10, true));
             }
 
             if (evolutionPresenter != null)
@@ -73,6 +75,13 @@ namespace COMP4122.UI
             Play(clickClip);
             ShopPurchaseResolved?.Invoke(new ShopPurchaseResult(offerId, true, string.Empty));
             Play(purchaseClip);
+        }
+
+        public void RequestShopReroll()
+        {
+            Play(clickClip);
+            ShopOpened?.Invoke(BuildPreviewShopOffers());
+            ShopRerollChanged?.Invoke(new ShopRerollViewData(20, true));
         }
 
         public void RequestShopSkip()
