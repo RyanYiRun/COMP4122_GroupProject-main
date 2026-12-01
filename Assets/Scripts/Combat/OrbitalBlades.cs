@@ -16,8 +16,8 @@ namespace COMP4122.Combat
         [SerializeField, Min(1)] private int bladeCount = 2;
         [SerializeField, Min(0.2f)] private float orbitRadius = 1.15f;
         [SerializeField, Min(0f)] private float orbitDegreesPerSecond = 200f;
-        [SerializeField, Min(0.05f)] private float bladeSize = 0.3f;
-        [SerializeField] private Color bladeColor = new Color(1f, 0.84f, 0.35f, 1f);
+        [SerializeField, Min(0.05f)] private float bladeSize = 0.4f;
+        [SerializeField] private Color bladeColor = new Color(0.78f, 0.93f, 1f, 1f);
 
         [Header("Damage")]
         [SerializeField, Min(0f)] private float contactDamage = 1f;
@@ -110,7 +110,8 @@ namespace COMP4122.Combat
             }
 
             texture.Apply();
-            return Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), 100f);
+            // One world unit tall, so bladeSize reads as world units instead of pixels.
+            return Sprite.Create(texture, new Rect(0f, 0f, width, height), new Vector2(0.5f, 0.5f), height);
         }
 
         private void Update()
