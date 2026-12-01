@@ -1,4 +1,5 @@
 using System;
+using COMP4122.Flow;
 using COMP4122.UI.Contracts;
 using UnityEngine;
 
@@ -6,7 +7,7 @@ namespace COMP4122.Combat
 {
     /// <summary>
     /// The single <see cref="IRunHudEventSource"/> for the run. It aggregates the health,
-    /// wallet and wave state and publishes a complete snapshot whenever any of them changes.
+    /// wallet and combat timer and publishes a complete snapshot whenever any of them changes.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class RunHudSource : MonoBehaviour, IRunHudEventSource
@@ -16,6 +17,16 @@ namespace COMP4122.Combat
         [SerializeField] private WaveDirector waveDirector;
 
         public event Action<HudSnapshot> HudChanged;
+
+        private RunFlowController runFlow;
+        private int lastPublishedRemainingSecond = -1;
+        private int lastPublishedRunState = int.MinValue;
+        private bool hasPublishedSnapshot;
+
+        private void Awake()
+        {
+            runFlow = FindObjectOfType<RunFlowController>();
+        }
 
         private void OnEnable()
         {
@@ -58,6 +69,20 @@ namespace COMP4122.Combat
             Publish();
         }
 
+        private void Update()
+        {
+            int remainingSecond = Mathf.CeilToInt(waveDirector != null ? waveDirector.RemainingWaveTime : 0f);
+            int runState = runFlow != null ? (int)runFlow.State : -1;
+            if (hasPublishedSnapshot &&
+                remainingSecond == lastPublishedRemainingSecond &&
+                runState == lastPublishedRunState)
+            {
+                return;
+            }
+
+            Publish();
+        }
+
         private void OnHealthChanged(float current, float maximum)
         {
             Publish();
@@ -75,12 +100,22 @@ namespace COMP4122.Combat
 
         private void Publish()
         {
+            float remainingTime = waveDirector != null ? waveDirector.RemainingWaveTime : 0f;
+            bool showRunHud = runFlow == null || runFlow.State != RunState.Starting;
+            bool showCombatTimer = runFlow != null
+                ? runFlow.State == RunState.Combat
+                : waveDirector != null && waveDirector.WaveActive;
+
+            lastPublishedRemainingSecond = Mathf.CeilToInt(remainingTime);
+            lastPublishedRunState = runFlow != null ? (int)runFlow.State : -1;
+            hasPublishedSnapshot = true;
             HudChanged?.Invoke(new HudSnapshot(
                 playerHealth != null ? playerHealth.CurrentHealth : 0f,
                 playerHealth != null ? playerHealth.MaximumHealth : 0f,
                 wallet != null ? wallet.Coins : 0,
-                waveDirector != null ? waveDirector.CurrentWave : 1,
-                waveDirector != null ? waveDirector.TotalWaves : 1));
+                remainingTime,
+                showRunHud,
+                showCombatTimer));
         }
     }
 }

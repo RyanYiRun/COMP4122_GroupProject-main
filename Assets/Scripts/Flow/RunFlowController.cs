@@ -103,15 +103,22 @@ namespace COMP4122.Flow
             // Must happen before WaveDirector.Start, which would otherwise auto-run its waves.
             waveDirector.ExternallyDriven = true;
             savePath = MetaSave.DefaultPath;
+
+            // Added in code so the scene setup tool can never leave the run without a run-over screen.
+            if (GetComponent<RunOverGui>() == null)
+            {
+                gameObject.AddComponent<RunOverGui>();
+            }
         }
 
         private void Start()
         {
             weaponUsable = weapon != null && weapon.enabled;
+            // The run waits on the main menu; keep the player still and the wand off until it starts.
+            SetPlayerActive(false);
             BindPresenters();
             waveDirector.WaveEnded += HandleWaveEnded;
             health.Died += HandlePlayerDied;
-            BeginRun();
         }
 
         private void OnDestroy()
@@ -189,6 +196,24 @@ namespace COMP4122.Flow
             nodesCleared = 0;
             Act = 1;
             StartAct();
+        }
+
+        public bool BeginRunFromMenu()
+        {
+            if (!isActiveAndEnabled)
+            {
+                Debug.LogError("RunFlowController is disabled and cannot start a run.", this);
+                return false;
+            }
+
+            if (State != RunState.Starting)
+            {
+                Debug.LogWarning($"A new run cannot start from state {State}.", this);
+                return false;
+            }
+
+            BeginRun();
+            return State == RunState.Map;
         }
 
         private void StartAct()

@@ -7,6 +7,7 @@ Survivor-like action roguelite for PC (Unity 2022.3.62f3c1, Windows, keyboard + 
 1. Unity Hub → **Add project from disk** → this folder.
 2. Use editor **2022.3.62f3c1**.
 3. Open `Assets/Scenes/SampleScene.unity` and press **Play**.
+4. Select **Start Game** on the main menu to begin a run. Upgrade, Codex and Settings are placeholders.
 
 Controls: **WASD** to move. Weapons fire automatically at the nearest enemy.
 
@@ -21,9 +22,9 @@ Controls: **WASD** to move. Weapons fire automatically at the nearest enemy.
 - Enemies have soft volume: they push each other and the player apart without any
   Rigidbody2D / Collider2D. Walking into a pack slows the player but never traps them.
 - Killing enemies drops coins; coins are magnetised and collected on contact.
-- HUD (C's `HudPresenter`) is driven by the real run state through
-  `IRunHudEventSource`; the preview harness is disabled in the scene.
-- Death freezes the run (`Time.timeScale = 0`); B's run-over screen offers **New Run**.
+- HUD (C's `HudPresenter`) is hidden on the main menu, shows health and coins after the run
+  starts, and shows its countdown only during Battle, Elite and Boss combat.
+- Death freezes the run (`Time.timeScale = 0`); the run-over screen offers **Back To Menu**.
 
 ## Folder ownership (do not cross-edit)
 
@@ -58,20 +59,22 @@ map → node → shop after every fight → map … → boss → evolution → n
 
 - `RunFlowController`: state machine. Implements C's `IRunFlowUiEvents`/`IRunFlowUiCommands`
   (shop, evolution) and B's `IRunMapEvents`/`IRunMapCommands` (`RunMapContracts.cs`).
+- `MainMenuPresenter`: starts the run from the main menu; Upgrade, Codex and Settings are not wired.
 - `NodeMap`: generator for the branching act map (Battle, Elite, Event, Shop, Boss).
   The first row is always Battle, a shop never follows a shop, and every node leads to the boss.
-- `ShopEconomy`: 3 random offers from the unlocked pool. Prices rise 30% per act.
+- `ShopEconomy`: 4 random offers from the unlocked pool. Prices rise 30% per act.
+  Healing and reroll buttons are display-only and currently disabled.
   Each offer sells once. B validates every purchase.
 - `FlowData.cs`: all content as plain C# data (shop items, evolution tree, events, achievements).
 - `PlayerStats`: base stats plus modifiers, pushed to A's weapon, movement and health.
 - `MetaSave`: progress across runs, stored in `evoture_meta.json` under
   `Application.persistentDataPath`. It holds unlocks and a capped +20 max-HP track.
   The file is written atomically, and a corrupt file is backed up and reset.
-- `TempRouteMapGui`: temporary IMGUI route picker and run-over screen. Remove it once
-  C binds a real map view to `IRunMapEvents`.
+- `RunOverGui`: temporary IMGUI run-over screen (Victory / Run Over, Back To Menu).
+  `RunFlowController` adds it at runtime. Replace it with a C panel bound to `IRunMapEvents.RunEnded`.
 
 Editor tools:
-- **Tools > Flow > Add Run Flow To Scene** adds RunFlow, Shop and Evolution to the open scene.
+- **Tools > Flow > Add Run Flow To Scene** adds MainMenu, RunFlow, Shop and Evolution to the open scene.
   It turns off the preview harnesses and extra EventSystems. It is idempotent.
 - **Tools > Flow > Run Self-Check** checks map, stat, shop, evolution-data and save logic.
 

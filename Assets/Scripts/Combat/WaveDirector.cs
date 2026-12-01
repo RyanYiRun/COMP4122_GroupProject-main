@@ -58,6 +58,8 @@ namespace COMP4122.Combat
 
         public bool WaveActive => waveActive;
 
+        public float RemainingWaveTime => waveActive ? Mathf.Max(0f, waveTimer) : 0f;
+
         private ComponentPool<Enemy> enemies;
         private ComponentPool<Coin> coins;
         private readonly List<Coin> activeCoins = new List<Coin>(400);

@@ -5,13 +5,13 @@ using UnityEngine;
 namespace COMP4122.Flow
 {
     /// <summary>
-    /// One shop visit: three distinct offers drawn from the unlocked pool, prices scaled by
+    /// One shop visit: four distinct offers drawn from the unlocked pool, prices scaled by
     /// act, and each offer sold at most once. Gold is the only currency, so the wallet check
     /// happens here and nowhere else.
     /// </summary>
     public sealed class ShopEconomy
     {
-        public const int OffersPerShop = 3;
+        public const int OffersPerShop = 4;
         public const float PriceGrowthPerAct = 0.3f;
 
         private readonly List<ShopItemDef> stock = new List<ShopItemDef>(OffersPerShop);

@@ -16,6 +16,10 @@ namespace COMP4122.UI
         [SerializeField] private AudioClip skipClip;
         [SerializeField] private AudioClip openClip;
         [SerializeField] private AudioClip chooseClip;
+        [SerializeField] private Sprite frostWandIcon;
+        [SerializeField] private Sprite flameTomeIcon;
+        [SerializeField] private Sprite luckyCloverIcon;
+        [SerializeField] private Sprite swiftBootsIcon;
         [SerializeField, Tooltip("Disable when a game-flow owner supplies the UI event and command interfaces.")]
         private bool previewOnPlay = true;
 
@@ -36,19 +40,14 @@ namespace COMP4122.UI
             if (hudPresenter != null)
             {
                 hudPresenter.Bind(this);
-                HudChanged?.Invoke(new HudSnapshot(72f, 100f, 125, 3, 8));
+                HudChanged?.Invoke(new HudSnapshot(72f, 100f, 125, 60f, true, true));
             }
 
             if (shopPresenter != null)
             {
                 shopPresenter.Bind(this, this);
                 Play(openClip);
-                ShopOpened?.Invoke(new[]
-                {
-                    new ShopOfferViewData("potion", "Healing Potion", "Restore 30 health.", 35),
-                    new ShopOfferViewData("blade", "Iron Blade", "Increase attack damage.", 80),
-                    new ShopOfferViewData("charm", "Lucky Charm", "Gain a little more gold.", 60)
-                });
+                ShopOpened?.Invoke(BuildPreviewShopOffers());
             }
 
             if (evolutionPresenter != null)
@@ -108,6 +107,17 @@ namespace COMP4122.UI
             }
 
             audioSource.PlayOneShot(clip);
+        }
+
+        private ShopOfferViewData[] BuildPreviewShopOffers()
+        {
+            return new[]
+            {
+                new ShopOfferViewData("frost-wand", "Frost Wand", "Slow nearby enemies.", 300, frostWandIcon),
+                new ShopOfferViewData("flame-tome", "Flame Tome", "Burn enemies on hit.", 280, flameTomeIcon),
+                new ShopOfferViewData("lucky-clover", "Lucky Clover", "Improve your fortune.", 180, luckyCloverIcon),
+                new ShopOfferViewData("swift-boots", "Swift Boots", "Move faster.", 220, swiftBootsIcon)
+            };
         }
     }
 }
