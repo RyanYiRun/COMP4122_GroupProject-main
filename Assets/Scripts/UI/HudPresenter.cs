@@ -86,8 +86,8 @@ namespace COMP4122.UI
             healthSlider.maxValue = snapshot.MaximumHealth;
             healthSlider.value = snapshot.CurrentHealth;
             healthText.text = $"HP: {snapshot.CurrentHealth:0.#} / {snapshot.MaximumHealth:0.#}";
-            coinsText.text = $"Coins: {snapshot.Coins}";
-            waveText.text = $"Wave: {snapshot.CurrentWave} / {snapshot.TotalWaves}";
+            coinsText.text = snapshot.Coins.ToString();
+            waveText.text = $"{snapshot.CurrentWave} / {snapshot.TotalWaves}";
         }
     }
 }

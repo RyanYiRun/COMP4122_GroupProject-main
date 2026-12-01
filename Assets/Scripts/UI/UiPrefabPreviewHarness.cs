@@ -16,8 +16,14 @@ namespace COMP4122.UI
         [SerializeField] private AudioClip skipClip;
         [SerializeField] private AudioClip openClip;
         [SerializeField] private AudioClip chooseClip;
+        [SerializeField] private Sprite frostWandIcon;
+        [SerializeField] private Sprite flameTomeIcon;
+        [SerializeField] private Sprite luckyCloverIcon;
+        [SerializeField] private Sprite swiftBootsIcon;
         [SerializeField, Tooltip("Disable when a game-flow owner supplies the UI event and command interfaces.")]
         private bool previewOnPlay = true;
+
+        private bool previewRerolled;
 
         public event Action<HudSnapshot> HudChanged;
         public event Action<IReadOnlyList<ShopOfferViewData>> ShopOpened;
@@ -43,12 +49,7 @@ namespace COMP4122.UI
             {
                 shopPresenter.Bind(this, this);
                 Play(openClip);
-                ShopOpened?.Invoke(new[]
-                {
-                    new ShopOfferViewData("potion", "Healing Potion", "Restore 30 health.", 35),
-                    new ShopOfferViewData("blade", "Iron Blade", "Increase attack damage.", 80),
-                    new ShopOfferViewData("charm", "Lucky Charm", "Gain a little more gold.", 60)
-                });
+                ShopOpened?.Invoke(BuildPreviewShopOffers());
             }
 
             if (evolutionPresenter != null)
@@ -72,6 +73,12 @@ namespace COMP4122.UI
             }
 
             Play(clickClip);
+            if (offerId == ShopActionIds.Reroll)
+            {
+                previewRerolled = !previewRerolled;
+                ShopOpened?.Invoke(BuildPreviewShopOffers());
+            }
+
             ShopPurchaseResolved?.Invoke(new ShopPurchaseResult(offerId, true, string.Empty));
             Play(purchaseClip);
         }
@@ -108,6 +115,28 @@ namespace COMP4122.UI
             }
 
             audioSource.PlayOneShot(clip);
+        }
+
+        private ShopOfferViewData[] BuildPreviewShopOffers()
+        {
+            if (!previewRerolled)
+            {
+                return new[]
+                {
+                    new ShopOfferViewData("frost-wand", "Frost Wand", "Slow nearby enemies.", 300, frostWandIcon),
+                    new ShopOfferViewData("flame-tome", "Flame Tome", "Burn enemies on hit.", 280, flameTomeIcon),
+                    new ShopOfferViewData("lucky-clover", "Lucky Clover", "Improve your fortune.", 180, luckyCloverIcon),
+                    new ShopOfferViewData("swift-boots", "Swift Boots", "Move faster.", 220, swiftBootsIcon)
+                };
+            }
+
+            return new[]
+            {
+                new ShopOfferViewData("ice-shards", "Ice Shards", "Add a chilling attack.", 260, frostWandIcon),
+                new ShopOfferViewData("ember-tome", "Ember Tome", "Add a burning attack.", 290, flameTomeIcon),
+                new ShopOfferViewData("fortune-charm", "Fortune Charm", "Improve your fortune.", 200, luckyCloverIcon),
+                new ShopOfferViewData("gale-boots", "Gale Boots", "Move faster.", 240, swiftBootsIcon)
+            };
         }
     }
 }
