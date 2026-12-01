@@ -70,8 +70,8 @@ map → node → shop after every fight → map … → boss → evolution → n
 - `MetaSave`: progress across runs, stored in `evoture_meta.json` under
   `Application.persistentDataPath`. It holds unlocks and a capped +20 max-HP track.
   The file is written atomically, and a corrupt file is backed up and reset.
-- `TempRouteMapGui`: temporary IMGUI route picker and run-over screen. Remove it once
-  C binds a real map view to `IRunMapEvents`.
+- `RunOverGui`: temporary IMGUI run-over screen (Victory / Run Over, Back To Menu).
+  `RunFlowController` adds it at runtime. Replace it with a C panel bound to `IRunMapEvents.RunEnded`.
 
 Editor tools:
 - **Tools > Flow > Add Run Flow To Scene** adds MainMenu, RunFlow, Shop and Evolution to the open scene.

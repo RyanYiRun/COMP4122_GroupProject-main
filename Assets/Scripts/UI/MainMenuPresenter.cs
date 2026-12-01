@@ -72,7 +72,12 @@ namespace COMP4122.UI
 
         private void HandleQuitClicked()
         {
+#if UNITY_EDITOR
+            // Application.Quit is ignored in the editor; stop Play mode instead.
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
             Application.Quit();
+#endif
         }
     }
 }

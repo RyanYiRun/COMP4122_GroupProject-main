@@ -86,7 +86,7 @@ Assets/
 │  │  ├─ MetaSave.cs                 跨局存档
 │  │  ├─ PlayerStats.cs              属性 modifier
 │  │  ├─ RunMapContracts.cs          地图 UI 契约
-│  │  └─ TempRouteMapGui.cs          临时 IMGUI 地图
+│  │  └─ RunOverGui.cs               临时 IMGUI 结算界面
 │  └─ UI/                            C：HUD/商店/进化面板
 ├─ Sprites/Combat/                   A：占位贴图（玩家/敌人/投射物/金币）
 ├─ Prefabs/Combat/                   A：Player/Enemy/Projectile/Coin prefab
@@ -251,7 +251,7 @@ $p = Start-Process -FilePath $unity -ArgumentList $argline -PassThru -Wait
 ## 9. 关键文件索引
 
 - 战斗：`Assets/Scripts/Combat/PlayerController.cs`、`PlayerHealth.cs`、`Enemy.cs`、`EnemySeparation.cs`、`ComponentPool.cs`、`AutoWeapon.cs`、`Projectile.cs`、`Coin.cs`、`WaveDirector.cs`、`RunHudSource.cs`、`HudBinder.cs`、`RunDeathHandler.cs`、`UiEventSystemBootstrap.cs`
-- 流程：`Assets/Scripts/Flow/RunFlowController.cs`、`NodeMap.cs`、`ShopEconomy.cs`、`FlowData.cs`、`MetaSave.cs`、`RunMapContracts.cs`、`TempRouteMapGui.cs`
+- 流程：`Assets/Scripts/Flow/RunFlowController.cs`、`NodeMap.cs`、`ShopEconomy.cs`、`FlowData.cs`、`MetaSave.cs`、`RunMapContracts.cs`、`RunOverGui.cs`
 - UI：`Assets/Scripts/UI/RunUiContracts.cs`、`HudPresenter.cs`、`ShopPanelPresenter.cs`、`EvolutionPanelPresenter.cs`
 - 场景/预制体：`Assets/Scenes/SampleScene.unity`、`Assets/Prefabs/Combat/*`、`Assets/Prefabs/UI/*`
 - 工具：`Assets/Scripts/Combat/Editor/CombatSceneSetup.cs`

@@ -103,11 +103,19 @@ namespace COMP4122.Flow
             // Must happen before WaveDirector.Start, which would otherwise auto-run its waves.
             waveDirector.ExternallyDriven = true;
             savePath = MetaSave.DefaultPath;
+
+            // Added in code so the scene setup tool can never leave the run without a run-over screen.
+            if (GetComponent<RunOverGui>() == null)
+            {
+                gameObject.AddComponent<RunOverGui>();
+            }
         }
 
         private void Start()
         {
             weaponUsable = weapon != null && weapon.enabled;
+            // The run waits on the main menu; keep the player still and the wand off until it starts.
+            SetPlayerActive(false);
             BindPresenters();
             waveDirector.WaveEnded += HandleWaveEnded;
             health.Died += HandlePlayerDied;
