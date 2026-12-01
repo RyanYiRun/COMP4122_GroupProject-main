@@ -42,7 +42,7 @@ namespace COMP4122.Flow
         private const float BattleWeight = 50f;
         private const float EliteWeight = 15f;
         private const float EventWeight = 20f;
-        
+
         public static ActMap Generate(int rows, Random random)
         {
             rows = Math.Max(2, rows);
@@ -133,6 +133,7 @@ namespace COMP4122.Flow
                 b.Previous.Add(a.Id);
             }
         }
+
         private static NodeType PickType(MapNode node, Random random)
         {
             if (node.Row == 0)

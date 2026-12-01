@@ -155,7 +155,7 @@ namespace COMP4122.Flow
 
         public static readonly ShopItemDef[] ShopItems =
         {
-                        new ShopItemDef("whetstone", "Whetstone", "+2 wand damage.", 35, 0f, new[] { StatModifier.Add(StatId.Damage, 2f) }),
+            new ShopItemDef("whetstone", "Whetstone", "+2 wand damage.", 35, 0f, new[] { StatModifier.Add(StatId.Damage, 2f) }),
             new ShopItemDef("quick_draw", "Quick Draw", "Fire 12% faster.", 40, 0f, new[] { StatModifier.Mul(StatId.FireInterval, 0.88f) }),
             new ShopItemDef("boots", "Swift Boots", "+0.8 move speed.", 30, 0f, new[] { StatModifier.Add(StatId.MoveSpeed, 0.8f) }),
             new ShopItemDef("heart", "Heart Charm", "+20 max health.", 40, 0f, new[] { StatModifier.Add(StatId.MaxHealth, 20f) }),

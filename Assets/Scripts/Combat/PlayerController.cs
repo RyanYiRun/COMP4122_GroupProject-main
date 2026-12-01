@@ -59,7 +59,7 @@ namespace COMP4122.Combat
             cachedTransform.position = ClampToPlayfield(position);
         }
 
-private void Awake()
+        private void Awake()
         {
             cachedTransform = transform;
             cachedAnimator = GetComponent<Animator>();
@@ -108,7 +108,7 @@ private void Awake()
             return position;
         }
 
-private void UpdateAnimation()
+        private void UpdateAnimation()
         {
             if (cachedSpriteRenderer != null && Mathf.Abs(moveDirection.x) > 0.001f)
             {

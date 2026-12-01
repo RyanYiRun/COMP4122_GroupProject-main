@@ -64,6 +64,8 @@ namespace COMP4122.Combat
         [SerializeField] private SpriteRenderer bodyRenderer;
         [SerializeField] private Sprite[] bossWalkFrames;
         [SerializeField] private Color hitFlashColor = Color.white;
+        // The boss is drawn untinted (white), so a white flash would not show on it.
+        [SerializeField] private Color bossHitFlashColor = new Color(1f, 0.35f, 0.35f, 1f);
         [SerializeField, Min(0f)] private float hitFlashDuration = 0.08f;
 
         [Header("Defaults")]
@@ -110,7 +112,7 @@ namespace COMP4122.Combat
 
         public float BodyRadius => activeStats != null ? activeStats.bodyRadius : bodyRadius;
 
-private void Awake()
+        private void Awake()
         {
             cachedTransform = transform;
             cachedAnimator = GetComponent<Animator>();
@@ -146,7 +148,7 @@ private void Awake()
         }
 
         /// <summary>Initialises a pooled instance at the given world position.</summary>
-public void Spawn(Vector2 worldPosition, EnemyStats stats, Transform chaseTarget, PlayerHealth chaseHealth, float healthScale = 1f)
+        public void Spawn(Vector2 worldPosition, EnemyStats stats, Transform chaseTarget, PlayerHealth chaseHealth, float healthScale = 1f)
         {
             gameObject.SetActive(true);
             cachedTransform = transform;
@@ -222,7 +224,7 @@ public void Spawn(Vector2 worldPosition, EnemyStats stats, Transform chaseTarget
         }
 
         /// <summary>Returns the instance to its owner. Never destroys the GameObject.</summary>
-public void Despawn()
+        public void Despawn()
         {
             if (!spawned)
             {
@@ -245,7 +247,7 @@ public void Despawn()
             gameObject.SetActive(false);
         }
 
-private void Update()
+        private void Update()
         {
             if (!spawned || dead)
             {
@@ -304,7 +306,7 @@ private void Update()
             {
                 if (Time.time < flashUntil)
                 {
-                    bodyRenderer.color = hitFlashColor;
+                    bodyRenderer.color = isBoss ? bossHitFlashColor : hitFlashColor;
                 }
                 else
                 {
@@ -314,7 +316,7 @@ private void Update()
             }
         }
 
-private void UpdateBossAnimation(bool isMoving)
+        private void UpdateBossAnimation(bool isMoving)
         {
             if (bodyRenderer == null || bossWalkFrames == null || bossWalkFrames.Length == 0)
             {
@@ -339,7 +341,7 @@ private void UpdateBossAnimation(bool isMoving)
             bodyRenderer.sprite = bossWalkFrames[bossFrameIndex];
         }
 
-private void UpdateBossHealthBar()
+        private void UpdateBossHealthBar()
         {
             if (bossHealthBarFill != null)
             {
@@ -350,7 +352,7 @@ private void UpdateBossHealthBar()
 
 
         /// <summary>Applies damage and knockback. The impulse is a velocity change in world units per second.</summary>
-public void TakeDamage(float amount, Vector2 knockbackImpulse)
+        public void TakeDamage(float amount, Vector2 knockbackImpulse)
         {
             if (!spawned || dead || amount <= 0f)
             {
@@ -362,7 +364,7 @@ public void TakeDamage(float amount, Vector2 knockbackImpulse)
 
             if (bodyRenderer != null)
             {
-                bodyRenderer.color = hitFlashColor;
+                bodyRenderer.color = isBoss ? bossHitFlashColor : hitFlashColor;
                 flashUntil = Time.time + hitFlashDuration;
             }
 

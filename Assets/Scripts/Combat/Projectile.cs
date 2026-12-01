@@ -74,7 +74,7 @@ namespace COMP4122.Combat
             releaseToPool?.Invoke(this);
         }
 
-private Enemy FindHit(Vector2 position)
+        private Enemy FindHit(Vector2 position)
         {
             Enemy best = null;
             float bestSqr = float.MaxValue;

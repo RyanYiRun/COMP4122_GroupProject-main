@@ -130,11 +130,16 @@ namespace COMP4122.Flow.EditorTools
             shop.MarkSold(shop.Stock[0].Id);
             shop.Reroll(noUnlocks, new System.Random(4));
             Expect(shop.Stock.Count == ShopEconomy.OffersPerShop, "reroll must restock a full shelf");
+            int fresh = 0;
             foreach (ShopItemDef item in shop.Stock)
             {
-                Expect(!before.Contains(item.Id), $"reroll repeated {item.Id}");
+                fresh += before.Contains(item.Id) ? 0 : 1;
                 Expect(shop.Validate(item.Id, 999, false) == null, $"rerolled {item.Id} still marked sold");
             }
+
+            int basePool = System.Array.FindAll(FlowContent.ShopItems, i => i.UnlockId == null).Length;
+            int expectedFresh = Mathf.Min(ShopEconomy.OffersPerShop, basePool - before.Count);
+            Expect(fresh == expectedFresh, $"reroll should show {expectedFresh} new items, got {fresh}");
 
             Expect(shop.RerollCost == 20, $"second reroll should cost 20, got {shop.RerollCost}");
             shop.Roll(3, noUnlocks, new System.Random(5));
