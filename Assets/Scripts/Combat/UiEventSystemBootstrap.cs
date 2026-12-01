@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -6,10 +5,10 @@ using UnityEngine.UI;
 namespace COMP4122.Combat
 {
     /// <summary>
-    /// The three UI prefabs (Hud, Shop, Evolution) each ship their own EventSystem, so the
-    /// merged scene ended up with three of them and uGUI input stopped working. This keeps
-    /// exactly one runtime EventSystem and disables the prefab ones (components only, so the
-    /// panels themselves stay visible).
+    /// Safety net for uGUI input. The scene setup tool creates one EventSystem; C's prefabs used
+    /// to ship their own, which left the merged scene with several and no working pointer. This
+    /// keeps the first valid EventSystem (creating one only when the scene has none) and re-enables
+    /// raycasts on any button graphic that still has it switched off in its prefab.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class UiEventSystemBootstrap : MonoBehaviour
@@ -19,13 +18,18 @@ namespace COMP4122.Combat
         private void Awake()
         {
             EventSystem[] existing = FindObjectsOfType<EventSystem>(true);
-            List<EventSystem> duplicates = new List<EventSystem>();
+            EventSystem keep = null;
 
             foreach (EventSystem eventSystem in existing)
             {
                 if (eventSystem.gameObject.name == RuntimeName)
                 {
-                    duplicates.Add(eventSystem);
+                    continue;
+                }
+
+                if (keep == null && eventSystem.enabled && eventSystem.GetComponent<BaseInputModule>() != null)
+                {
+                    keep = eventSystem;
                     continue;
                 }
 
@@ -35,18 +39,19 @@ namespace COMP4122.Combat
                 {
                     module.enabled = false;
                 }
-
-                duplicates.Add(eventSystem);
             }
 
-            if (existing.Length > 0)
+            if (existing.Length > 1)
             {
-                Debug.Log($"[UI] Disabled {existing.Length} prefab EventSystem(s); keeping one runtime EventSystem.");
+                Debug.Log($"[UI] Kept one of {existing.Length} EventSystem(s); disabled the duplicates.");
             }
 
-            GameObject go = new GameObject(RuntimeName);
-            go.AddComponent<EventSystem>();
-            go.AddComponent<StandaloneInputModule>();
+            if (keep == null)
+            {
+                GameObject go = new GameObject(RuntimeName);
+                go.AddComponent<EventSystem>();
+                go.AddComponent<StandaloneInputModule>();
+            }
 
             EnableButtonRaycasts();
         }
