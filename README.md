@@ -46,6 +46,10 @@ Menu: **Tools > Combat > Build Prototype Scene**. It never ships in a build.
 - `Enemy` / `EnemyStats` — pooled chase AI, contact damage, knockback, hit flash.
 - `EnemySeparation` — allocation-free soft collision (enemy-enemy and enemy-player).
 - `AutoWeapon` / `Projectile` — nearest-target auto attack with a fixed-size projectile pool.
+- `OrbitalBlades` — second weapon: blades orbit the player and hit on contact with a per-enemy
+  cooldown. Locked in act 1, unlocked from act 2 onward by the run flow.
+- `CharacterBob` — tutorial-style squash and stretch: breathing while idle, a bounce while
+  moving, layered on top of the Animator's sprite clips.
 - `WaveDirector` — one timed wave per node, longer the further the row sits in the act,
   weighted enemy table, coin drops, pools.
 - `Coin` / `CoinWallet` — pooled drops, magnet pickup, run currency.
