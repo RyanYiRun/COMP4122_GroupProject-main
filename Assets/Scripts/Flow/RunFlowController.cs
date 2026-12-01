@@ -439,12 +439,19 @@ namespace COMP4122.Flow
             };
         }
 
-        private static EnemyStats BossStats()
+        private EnemyStats BossStats()
         {
+            // The base wand does ~5.7 damage per second, so the old 1000 health boss took
+            // almost three minutes and its health bar moved less than a pixel per hit, which
+            // read as "the boss takes no damage". These are the effective health values;
+            // SpawnExtra multiplies by the act's enemy scale, so undo that here.
+            float actScale = enemyHealthScaleAct1 + (enemyHealthGrowthPerAct * (Act - 1));
+            float bossHealth = 260f + (140f * (Act - 1));
+
             return new EnemyStats
             {
                 id = "boss",
-                maxHealth = 1000f,
+                maxHealth = bossHealth / Mathf.Max(0.1f, actScale),
                 moveSpeed = 1.5f,
                 contactDamage = 14f,
                 contactRange = 1.25f,

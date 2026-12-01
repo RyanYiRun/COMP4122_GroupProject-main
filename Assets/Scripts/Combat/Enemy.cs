@@ -85,6 +85,7 @@ namespace COMP4122.Combat
         private Sprite defaultSprite;
         private GameObject bossHealthBarRoot;
         private Image bossHealthBarFill;
+        private Color bossHealthBarColor = Color.white;
         private float maxHealth;
         private float bossAnimationTimer;
         private int bossFrameIndex;
@@ -110,12 +111,23 @@ namespace COMP4122.Combat
 
         public bool IsAlive => spawned && !dead;
 
+        /// <summary>True while this instance runs the boss stats; the boss keeps a rest pose.</summary>
+        public bool IsBoss => isBoss;
+
         public float BodyRadius => activeStats != null ? activeStats.bodyRadius : bodyRadius;
 
         private void Awake()
         {
             cachedTransform = transform;
             cachedAnimator = GetComponent<Animator>();
+
+            // Added in code so the prefab rebuild tool keeps producing animated enemies.
+            if (!TryGetComponent(out CharacterBob bob))
+            {
+                bob = gameObject.AddComponent<CharacterBob>();
+            }
+
+            bob.Bind(this);
 
             if (bodyRenderer == null)
             {
@@ -136,6 +148,10 @@ namespace COMP4122.Combat
                 if (fill != null)
                 {
                     bossHealthBarFill = fill.GetComponent<Image>();
+                    if (bossHealthBarFill != null)
+                    {
+                        bossHealthBarColor = bossHealthBarFill.color;
+                    }
                 }
 
                 bossHealthBarRoot.SetActive(false);
@@ -312,6 +328,10 @@ namespace COMP4122.Combat
                 {
                     bodyRenderer.color = baseColor;
                     flashUntil = 0f;
+                    if (bossHealthBarFill != null)
+                    {
+                        bossHealthBarFill.color = bossHealthBarColor;
+                    }
                 }
             }
         }
@@ -366,6 +386,12 @@ namespace COMP4122.Combat
             {
                 bodyRenderer.color = isBoss ? bossHitFlashColor : hitFlashColor;
                 flashUntil = Time.time + hitFlashDuration;
+
+                // The bar barely moves per hit at boss health levels, so flash it white too.
+                if (isBoss && bossHealthBarFill != null)
+                {
+                    bossHealthBarFill.color = Color.white;
+                }
             }
 
             if (currentHealth > 0f)

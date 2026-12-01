@@ -64,6 +64,15 @@ namespace COMP4122.Combat
             cachedTransform = transform;
             cachedAnimator = GetComponent<Animator>();
             cachedSpriteRenderer = GetComponent<SpriteRenderer>();
+
+            // Tutorial squash and stretch lives on the same object, so the prefab rebuild tool
+            // does not have to know about it.
+            if (!TryGetComponent(out CharacterBob bob))
+            {
+                bob = gameObject.AddComponent<CharacterBob>();
+            }
+
+            bob.Bind(null);
         }
 
         private void Update()
