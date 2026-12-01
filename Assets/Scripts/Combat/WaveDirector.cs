@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace COMP4122.Combat
@@ -40,19 +41,34 @@ namespace COMP4122.Combat
         /// <summary>Raised with (currentWave, totalWaves) whenever a wave starts.</summary>
         public event Action<int, int> WaveChanged;
 
+        /// <summary>Raised with the wave number when a wave's timer runs out. Used by B's run flow.</summary>
+        public event Action<int> WaveEnded;
+
         public int CurrentWave { get; private set; } = 1;
 
         public int TotalWaves => totalWaves;
 
         public bool RunComplete { get; private set; }
 
+        /// <summary>
+        /// Set by B's run flow before Start. When true the director never starts or advances
+        /// waves on its own; each wave is started with <see cref="StartWave"/>.
+        /// </summary>
+        public bool ExternallyDriven { get; set; }
+
+        public bool WaveActive => waveActive;
+
         private ComponentPool<Enemy> enemies;
         private ComponentPool<Coin> coins;
+        private readonly List<Coin> activeCoins = new List<Coin>(400);
+        private readonly List<Enemy> clearBuffer = new List<Enemy>(512);
         private Transform playerTransform;
         private float waveTimer;
         private float spawnTimer;
         private float restTimer;
         private bool waveActive;
+        private int difficultyTier = 1;
+        private float enemyHealthScale = 1f;
 
         private void Awake()
         {
@@ -84,7 +100,62 @@ namespace COMP4122.Combat
 
         private void Start()
         {
-            BeginWave(1);
+            if (!ExternallyDriven)
+            {
+                BeginWave(1);
+            }
+        }
+
+        /// <summary>
+        /// Starts one wave for B's run flow. displayWave/displayTotal feed the HUD; tier picks
+        /// spawn density and enemy types; healthScale multiplies enemy health.
+        /// </summary>
+        public void StartWave(int displayWave, int displayTotal, int tier, float healthScale)
+        {
+            totalWaves = Mathf.Max(1, displayTotal);
+            enemyHealthScale = Mathf.Max(0.1f, healthScale);
+            RunComplete = false;
+            BeginWave(displayWave, Mathf.Max(1, tier));
+        }
+
+        /// <summary>Spawns one enemy with custom stats (elites, bosses) at the playfield edge.</summary>
+        public Enemy SpawnExtra(EnemyStats stats)
+        {
+            Enemy enemy = enemies.Get();
+            if (enemy == null)
+            {
+                return null;
+            }
+
+            enemy.Died += HandleEnemyDied;
+            enemy.Spawn(RandomEdgePosition(), stats, playerTransform, playerHealth, enemyHealthScale);
+            return enemy;
+        }
+
+        /// <summary>
+        /// Ends the field between nodes: returns every enemy to the pool and credits every
+        /// coin still on the ground to the wallet.
+        /// </summary>
+        public void ClearField()
+        {
+            waveActive = false;
+
+            clearBuffer.Clear();
+            clearBuffer.AddRange(Enemy.Active);
+            for (int i = 0; i < clearBuffer.Count; i++)
+            {
+                Enemy enemy = clearBuffer[i];
+                enemy.Died -= HandleEnemyDied;
+                enemies.Release(enemy);
+            }
+
+            clearBuffer.Clear();
+
+            for (int i = activeCoins.Count - 1; i >= 0; i--)
+            {
+                // Collecting releases the coin, which removes it from activeCoins.
+                activeCoins[i].CollectNow();
+            }
         }
 
         private void Update()
@@ -96,6 +167,11 @@ namespace COMP4122.Combat
 
             if (!waveActive)
             {
+                if (ExternallyDriven)
+                {
+                    return;
+                }
+
                 restTimer -= Time.deltaTime;
                 if (restTimer <= 0f)
                 {
@@ -108,7 +184,7 @@ namespace COMP4122.Combat
             waveTimer -= Time.deltaTime;
             spawnTimer -= Time.deltaTime;
 
-            int maxAlive = Mathf.Min(enemyCapacity, baseMaxAlive + ((CurrentWave - 1) * maxAliveIncreasePerWave));
+            int maxAlive = Mathf.Min(enemyCapacity, baseMaxAlive + ((difficultyTier - 1) * maxAliveIncreasePerWave));
             if (spawnTimer <= 0f && Enemy.Active.Count < maxAlive)
             {
                 spawnTimer = CurrentSpawnInterval();
@@ -123,13 +199,19 @@ namespace COMP4122.Combat
 
         private float CurrentSpawnInterval()
         {
-            float interval = baseSpawnInterval - ((CurrentWave - 1) * spawnIntervalDecreasePerWave);
+            float interval = baseSpawnInterval - ((difficultyTier - 1) * spawnIntervalDecreasePerWave);
             return Mathf.Max(0.05f, interval);
         }
 
         private void BeginWave(int wave)
         {
+            BeginWave(wave, wave);
+        }
+
+        private void BeginWave(int wave, int tier)
+        {
             CurrentWave = Mathf.Clamp(wave, 1, totalWaves);
+            difficultyTier = tier;
             waveActive = true;
             waveTimer = waveDuration;
             spawnTimer = 0f;
@@ -139,6 +221,12 @@ namespace COMP4122.Combat
         private void EndWave()
         {
             waveActive = false;
+            WaveEnded?.Invoke(CurrentWave);
+
+            if (ExternallyDriven)
+            {
+                return;
+            }
 
             if (CurrentWave >= totalWaves)
             {
@@ -159,7 +247,7 @@ namespace COMP4122.Combat
             }
 
             enemy.Died += HandleEnemyDied;
-            enemy.Spawn(RandomEdgePosition(), PickEnemyType(), playerTransform, playerHealth);
+            enemy.Spawn(RandomEdgePosition(), PickEnemyType(), playerTransform, playerHealth, enemyHealthScale);
         }
 
         private EnemyStats PickEnemyType()
@@ -173,7 +261,7 @@ namespace COMP4122.Combat
             for (int i = 0; i < enemyTypes.Length; i++)
             {
                 EnemyStats stats = enemyTypes[i];
-                if (stats != null && stats.minWave <= CurrentWave)
+                if (stats != null && stats.minWave <= difficultyTier)
                 {
                     totalWeight += stats.spawnWeight;
                 }
@@ -188,7 +276,7 @@ namespace COMP4122.Combat
             for (int i = 0; i < enemyTypes.Length; i++)
             {
                 EnemyStats stats = enemyTypes[i];
-                if (stats == null || stats.minWave > CurrentWave)
+                if (stats == null || stats.minWave > difficultyTier)
                 {
                     continue;
                 }
@@ -235,12 +323,19 @@ namespace COMP4122.Combat
                 Coin coin = coins.Get();
                 if (coin != null)
                 {
-                    coin.Bind(coins.Release);
+                    coin.Bind(ReleaseCoin);
+                    activeCoins.Add(coin);
                     coin.Spawn(enemy.transform.position, playerTransform, wallet, enemy.Stats.coinReward);
                 }
             }
 
             enemies.Release(enemy);
+        }
+
+        private void ReleaseCoin(Coin coin)
+        {
+            activeCoins.Remove(coin);
+            coins.Release(coin);
         }
     }
 }

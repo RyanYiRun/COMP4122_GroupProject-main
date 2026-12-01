@@ -119,13 +119,13 @@ namespace COMP4122.Combat
         }
 
         /// <summary>Initialises a pooled instance at the given world position.</summary>
-        public void Spawn(Vector2 worldPosition, EnemyStats stats, Transform chaseTarget, PlayerHealth chaseHealth)
+        public void Spawn(Vector2 worldPosition, EnemyStats stats, Transform chaseTarget, PlayerHealth chaseHealth, float healthScale = 1f)
         {
             gameObject.SetActive(true);
             cachedTransform = transform;
 
             activeStats = stats != null ? stats : defaultStats;
-            currentHealth = activeStats.maxHealth;
+            currentHealth = activeStats.maxHealth * Mathf.Max(0.1f, healthScale);
             target = chaseTarget;
             playerHealth = chaseHealth;
             knockbackVelocity = Vector2.zero;

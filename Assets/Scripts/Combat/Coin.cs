@@ -43,6 +43,19 @@ namespace COMP4122.Combat
             activeCoin = true;
         }
 
+        /// <summary>Credits the coin to the wallet immediately; used when a node ends.</summary>
+        public void CollectNow()
+        {
+            if (!activeCoin)
+            {
+                return;
+            }
+
+            wallet?.Add(value);
+            activeCoin = false;
+            releaseToPool?.Invoke(this);
+        }
+
         private void Update()
         {
             if (!activeCoin || player == null)
