@@ -13,16 +13,15 @@ namespace COMP4122.UI
         [SerializeField] private TMP_Text descriptionText;
         [SerializeField] private TMP_Text priceText;
         [SerializeField] private TMP_Text statusText;
-        [SerializeField] private Image offerIcon;
 
         private string offerId;
         private Action<string> purchaseRequested;
 
         private void Awake()
         {
-            if (purchaseButton == null || titleText == null || descriptionText == null || priceText == null || statusText == null || offerIcon == null)
+            if (purchaseButton == null || titleText == null || descriptionText == null || priceText == null || statusText == null)
             {
-                Debug.LogError("ShopOfferCardView requires a purchase button, offer icon, and title, description, price, and status text references.", this);
+                Debug.LogError("ShopOfferCardView requires a purchase button and title, description, price, and status text references.", this);
             }
         }
 
@@ -46,13 +45,7 @@ namespace COMP4122.UI
                 return false;
             }
 
-            if (offer.Icon == null)
-            {
-                Debug.LogError($"Shop offer '{offer.Id}' must include an icon.", this);
-                return false;
-            }
-
-            if (purchaseButton == null || titleText == null || descriptionText == null || priceText == null || statusText == null || offerIcon == null)
+            if (purchaseButton == null || titleText == null || descriptionText == null || priceText == null || statusText == null)
             {
                 Debug.LogError("ShopOfferCardView has missing UI references and cannot display the offer.", this);
                 return false;
@@ -62,8 +55,7 @@ namespace COMP4122.UI
             purchaseRequested = onPurchaseRequested;
             titleText.text = offer.Title;
             descriptionText.text = offer.Description;
-            priceText.text = offer.Price.ToString();
-            offerIcon.sprite = offer.Icon;
+            priceText.text = $"Price: {offer.Price}";
             statusText.text = string.Empty;
             purchaseButton.interactable = true;
             purchaseButton.onClick.RemoveListener(HandlePurchaseClicked);

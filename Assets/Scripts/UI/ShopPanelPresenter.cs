@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using COMP4122.UI.Contracts;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,10 +10,6 @@ namespace COMP4122.UI
         [SerializeField] private CanvasGroup panel;
         [SerializeField] private ShopOfferCardView[] offerCards;
         [SerializeField] private Button skipButton;
-        [SerializeField] private Button healingButton;
-        [SerializeField] private TMP_Text healingStatusText;
-        [SerializeField] private Button rerollButton;
-        [SerializeField] private TMP_Text rerollStatusText;
 
         private IRunFlowUiEvents events;
         private IRunFlowUiCommands commands;
@@ -25,12 +20,8 @@ namespace COMP4122.UI
         {
             setupValid = panel != null &&
                          offerCards != null &&
-                         offerCards.Length == 4 &&
-                         skipButton != null &&
-                         healingButton != null &&
-                         healingStatusText != null &&
-                         rerollButton != null &&
-                         rerollStatusText != null;
+                         offerCards.Length == 3 &&
+                         skipButton != null;
 
             if (setupValid)
             {
@@ -46,10 +37,9 @@ namespace COMP4122.UI
 
             if (!setupValid)
             {
-                Debug.LogError("ShopPanelPresenter requires a CanvasGroup, exactly four offer cards, and leave, healing, and reroll controls.", this);
+                Debug.LogError("ShopPanelPresenter requires a CanvasGroup, exactly three offer cards, and a skip button.", this);
             }
 
-            ResetActionButtons();
             SetVisible(false);
         }
 
@@ -74,16 +64,6 @@ namespace COMP4122.UI
                 skipButton.onClick.AddListener(HandleSkipClicked);
             }
 
-            if (healingButton != null)
-            {
-                healingButton.onClick.AddListener(HandleHealingClicked);
-            }
-
-            if (rerollButton != null)
-            {
-                rerollButton.onClick.AddListener(HandleRerollClicked);
-            }
-
             Subscribe();
         }
 
@@ -92,16 +72,6 @@ namespace COMP4122.UI
             if (skipButton != null)
             {
                 skipButton.onClick.RemoveListener(HandleSkipClicked);
-            }
-
-            if (healingButton != null)
-            {
-                healingButton.onClick.RemoveListener(HandleHealingClicked);
-            }
-
-            if (rerollButton != null)
-            {
-                rerollButton.onClick.RemoveListener(HandleRerollClicked);
             }
 
             Unsubscribe();
@@ -168,7 +138,6 @@ namespace COMP4122.UI
             }
 
             skipButton.interactable = true;
-            ResetActionButtons();
             SetVisible(true);
         }
 
@@ -183,16 +152,6 @@ namespace COMP4122.UI
             if (result == null)
             {
                 Debug.LogError("Shop event source published a null purchase result.", this);
-                return;
-            }
-
-            if (DisplayActionPurchaseResult(result, ShopActionIds.HealingPotion, healingButton, healingStatusText))
-            {
-                return;
-            }
-
-            if (DisplayActionPurchaseResult(result, ShopActionIds.Reroll, rerollButton, rerollStatusText))
-            {
                 return;
             }
 
@@ -214,7 +173,6 @@ namespace COMP4122.UI
                 skipButton.interactable = true;
             }
 
-            ResetActionButtons();
             SetVisible(false);
         }
 
@@ -236,35 +194,6 @@ namespace COMP4122.UI
             commands.RequestShopSkip();
         }
 
-        private void HandleHealingClicked()
-        {
-            RequestActionPurchase(ShopActionIds.HealingPotion, healingButton, healingStatusText, "Purchasing...");
-        }
-
-        private void HandleRerollClicked()
-        {
-            RequestActionPurchase(ShopActionIds.Reroll, rerollButton, rerollStatusText, "Rerolling...");
-        }
-
-        private void RequestActionPurchase(string actionId, Button actionButton, TMP_Text actionStatusText, string pendingMessage)
-        {
-            if (commands == null)
-            {
-                Debug.LogError("ShopPanelPresenter has no flow command source.", this);
-                return;
-            }
-
-            if (actionButton == null || actionStatusText == null)
-            {
-                Debug.LogError($"ShopPanelPresenter has missing UI references for shop action '{actionId}'.", this);
-                return;
-            }
-
-            actionButton.interactable = false;
-            actionStatusText.text = pendingMessage;
-            commands.RequestPurchase(actionId);
-        }
-
         private void RequestPurchase(string offerId)
         {
             if (commands == null)
@@ -274,63 +203,6 @@ namespace COMP4122.UI
             }
 
             commands.RequestPurchase(offerId);
-        }
-
-        private bool DisplayActionPurchaseResult(ShopPurchaseResult result, string actionId, Button actionButton, TMP_Text actionStatusText)
-        {
-            if (result.OfferId != actionId)
-            {
-                return false;
-            }
-
-            if (actionButton == null || actionStatusText == null)
-            {
-                Debug.LogError($"ShopPanelPresenter has missing UI references for shop action '{actionId}'.", this);
-                return false;
-            }
-
-            if (!result.Succeeded && string.IsNullOrWhiteSpace(result.Message))
-            {
-                Debug.LogError($"Failed shop action '{actionId}' must include a user-facing message.", this);
-                actionStatusText.text = "Purchase failed.";
-            }
-            else
-            {
-                if (!result.Succeeded)
-                {
-                    actionStatusText.text = result.Message;
-                }
-                else
-                {
-                    actionStatusText.text = actionId == ShopActionIds.Reroll ? "Rerolled" : "Purchased";
-                }
-            }
-
-            actionButton.interactable = true;
-            return true;
-        }
-
-        private void ResetActionButtons()
-        {
-            if (healingButton != null)
-            {
-                healingButton.interactable = true;
-            }
-
-            if (healingStatusText != null)
-            {
-                healingStatusText.text = string.Empty;
-            }
-
-            if (rerollButton != null)
-            {
-                rerollButton.interactable = true;
-            }
-
-            if (rerollStatusText != null)
-            {
-                rerollStatusText.text = string.Empty;
-            }
         }
 
         private void SetVisible(bool visible)
