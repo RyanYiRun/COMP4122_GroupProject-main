@@ -69,6 +69,7 @@ namespace COMP4122.Combat
         private readonly List<Enemy> clearBuffer = new List<Enemy>(512);
         private Transform playerTransform;
         private float waveTimer;
+        private float waveDuration = 1f;
         private float spawnTimer;
         private float restTimer;
         private bool waveActive;
@@ -190,9 +191,10 @@ namespace COMP4122.Combat
             spawnTimer -= Time.deltaTime;
 
             int maxAlive = Mathf.Min(enemyCapacity, baseMaxAlive + ((difficultyTier - 1) * maxAliveIncreasePerWave));
-            if (spawnTimer <= 0f && Enemy.Active.Count < maxAlive)
+            float pace = SpawnPace(1f - (waveTimer / waveDuration));
+            if (pace > 0f && spawnTimer <= 0f && Enemy.Active.Count < maxAlive)
             {
-                spawnTimer = CurrentSpawnInterval();
+                spawnTimer = CurrentSpawnInterval() / pace;
                 SpawnEnemy();
             }
 
@@ -200,6 +202,26 @@ namespace COMP4122.Combat
             {
                 EndWave();
             }
+        }
+
+        /// <summary>
+        /// Spawn-rate multiplier for a point in the wave (0 = start, 1 = end), following the
+        /// design deck's minute scaled to any wave length: first wave (0-25%), density climbs
+        /// (25-67%), final push (67-92%), then no spawns so the player can collect the drops.
+        /// </summary>
+        public static float SpawnPace(float progress)
+        {
+            if (progress < 0.25f)
+            {
+                return 1f;
+            }
+
+            if (progress < 0.67f)
+            {
+                return Mathf.Lerp(1f, 2f, (progress - 0.25f) / 0.42f);
+            }
+
+            return progress < 0.92f ? 2.5f : 0f;
         }
 
         private float CurrentSpawnInterval()
@@ -227,7 +249,8 @@ namespace COMP4122.Combat
             CurrentWave = Mathf.Clamp(wave, 1, totalWaves);
             difficultyTier = tier;
             waveActive = true;
-            waveTimer = DurationForWave(CurrentWave);
+            waveDuration = DurationForWave(CurrentWave);
+            waveTimer = waveDuration;
             spawnTimer = 0f;
             WaveChanged?.Invoke(CurrentWave, totalWaves);
         }
