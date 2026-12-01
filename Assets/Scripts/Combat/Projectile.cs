@@ -19,6 +19,7 @@ namespace COMP4122.Combat
         private float knockback;
         private float lifetimeRemaining;
         private bool activeProjectile;
+        private Enemy onlyTarget;
 
         public bool IsActive => activeProjectile;
 
@@ -32,8 +33,10 @@ namespace COMP4122.Combat
             releaseToPool = release;
         }
 
-        public void Fire(Vector2 origin, Vector2 direction, float speed, float projectileDamage, float knockbackImpulse, float lifetime)
+        /// <summary>With <paramref name="target"/> set, the shot passes through every other enemy.</summary>
+        public void Fire(Vector2 origin, Vector2 direction, float speed, float projectileDamage, float knockbackImpulse, float lifetime, Enemy target = null)
         {
+            onlyTarget = target;
             cachedTransform.position = origin;
             velocity = direction * speed;
             damage = projectileDamage;
@@ -83,7 +86,7 @@ namespace COMP4122.Combat
             for (int i = 0; i < active.Count; i++)
             {
                 Enemy enemy = active[i];
-                if (enemy == null || !enemy.IsAlive)
+                if (enemy == null || !enemy.IsAlive || (onlyTarget != null && onlyTarget.IsAlive && enemy != onlyTarget))
                 {
                     continue;
                 }

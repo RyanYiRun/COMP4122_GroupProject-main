@@ -415,6 +415,22 @@ namespace COMP4122.Combat
         }
 
         /// <summary>Finds the closest alive enemy to a point within range.</summary>
+        /// <summary>Returns a living boss within range, or null.</summary>
+        public static Enemy FindBoss(Vector2 point, float maxRange)
+        {
+            for (int i = 0; i < ActiveEnemies.Count; i++)
+            {
+                Enemy enemy = ActiveEnemies[i];
+                if (enemy != null && enemy.isBoss && enemy.IsAlive &&
+                    ((Vector2)enemy.cachedTransform.position - point).sqrMagnitude <= maxRange * maxRange)
+                {
+                    return enemy;
+                }
+            }
+
+            return null;
+        }
+
         public static Enemy FindNearest(Vector2 point, float maxRange)
         {
             Enemy best = null;
