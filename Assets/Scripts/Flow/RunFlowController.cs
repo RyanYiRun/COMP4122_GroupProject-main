@@ -256,6 +256,12 @@ namespace COMP4122.Flow
             current = null;
             visited.Clear();
 
+            // The orbital blades are the reward for clearing the first act's boss.
+            if (controller != null && controller.TryGetComponent(out OrbitalBlades blades))
+            {
+                blades.SetUnlocked(Act >= 2);
+            }
+
             if (Act > meta.bestAct)
             {
                 meta.bestAct = Act;

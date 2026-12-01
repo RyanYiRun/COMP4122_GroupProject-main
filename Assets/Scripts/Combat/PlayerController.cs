@@ -73,6 +73,12 @@ namespace COMP4122.Combat
             }
 
             bob.Bind(null);
+
+            // Second weapon. It stays locked until the run flow unlocks it (act 2 onward).
+            if (!TryGetComponent(out OrbitalBlades _))
+            {
+                gameObject.AddComponent<OrbitalBlades>();
+            }
         }
 
         private void Update()
