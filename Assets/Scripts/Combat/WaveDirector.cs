@@ -23,8 +23,8 @@ namespace COMP4122.Combat
         [SerializeField, Min(1)] private int enemyCapacity = 300;
         [SerializeField, Min(1)] private int baseMaxAlive = 90;
         [SerializeField, Min(0)] private int maxAliveIncreasePerWave = 40;
-        [SerializeField, Min(0.02f)] private float baseSpawnInterval = 0.38f;
-        [SerializeField, Min(0.01f)] private float spawnIntervalDecreasePerWave = 0.05f;
+        [SerializeField, Min(0.05f)] private float firstWaveSpawnInterval = 0.95f;
+        [SerializeField, Min(0.01f)] private float spawnIntervalRampPerWave = 0.12f;
         [SerializeField] private EnemyStats[] enemyTypes;
         [SerializeField, Min(0f)] private float spawnMargin = 1.5f;
         [SerializeField] private Vector2 playfieldHalfExtents = new Vector2(9.6f, 5.4f);
@@ -199,7 +199,7 @@ namespace COMP4122.Combat
 
         private float CurrentSpawnInterval()
         {
-            float interval = baseSpawnInterval - ((difficultyTier - 1) * spawnIntervalDecreasePerWave);
+            float interval = firstWaveSpawnInterval - ((CurrentWave - 1) * spawnIntervalRampPerWave);
             return Mathf.Max(0.05f, interval);
         }
 
