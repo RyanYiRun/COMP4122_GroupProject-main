@@ -1,14 +1,14 @@
 # EVOTURE — COMP4122 项目交接文档
 
-> 给下一位接手的 agent / 新会话读。最后更新：2026-12-01 13:10（main `f316208`）
+> 给下一位接手的 agent / 新会话读。最后更新：2026-12-02 04:00（main `97f3f9d`）
 > 目标：继续完成 A 的部分（战斗/技能/Boss/整合/报告/PPT），并配合 B、C 合并。
 
 ---
 
 ## 0. 一句话现状
 
-Unity 2022.3.62f3c1 单场景原型，**战斗核心 + B 的流程/商店/进化/存档已合并，Windows 包 v0.2 可玩**。
-下一步是：武器/技能系统、Boss 战、C 的地图 UI/美术/音效、报告与 PPT。
+Unity 2022.3.62f3c1 单场景原型，**战斗核心 + B 的流程/商店（含重抽）/暂停菜单/存档 + C 的主菜单/地图/商店/进化 UI + 沙漠场景美术/角色动画已全部合并进 main**，可直接 Play 完整一轮：主菜单 → 地图 → 战斗 → 商店 → Boss → 进化 → 结算 → 回主菜单。
+剩余：武器/技能系统（3 武器 + 3 进化）、Boss 行为扩展、音效、报告与 PPT、预告片。
 
 ---
 
@@ -18,7 +18,7 @@ Unity 2022.3.62f3c1 单场景原型，**战斗核心 + B 的流程/商店/进化
 |---|---|
 | 本地工程 | `C:\Users\15302\Downloads\game design\COMP4122_GroupProject-main` |
 | GitHub | https://github.com/RyanYiRun/COMP4122_GroupProject-main （public） |
-| 当前 main | `f316208 Add changelog for v0.2` |
+| 当前 main | `97f3f9d Enlarge the shop and evolution panels by 20 percent` |
 | Release v0.2 | https://github.com/RyanYiRun/COMP4122_GroupProject-main/releases/tag/v0.2 |
 | exe 资源 | `COMP4122_Windows_v2.zip`（29.3 MB） |
 | Unity 编辑器 | `D:\Unity\Editor\2022.3.62f3c1\Editor\Unity.exe` |
@@ -174,11 +174,23 @@ Write-Output $json.result
 
 ### 6.4 Play 模式的坑（重要）
 进入 Play 会触发域重载，**MCP session 经常断**（`Unity session not ready / ping not answered`），Claude 的 Play 任务会挂住。
-处理：
-1. 尽量把 Play 验证拆短：`play` → 等 3–5s → 读一次 Console/截图 → `stop`。
-2. 挂住后：`job_kill` 掉 Claude 进程，重启 Unity（杀进程再 `-projectPath` 启动）。
-3. 恢复 MCP：需要时临时加 `Assets/Editor/McpBootstrap.cs`（`[InitializeOnLoadMethod]`，反射调 `MCPServiceLocator.Server.StartLocalHttpServer` + `Bridge.StartAsync`），重启 Unity 让它跑；用完删除。注意 `EditorApplication.delayCall` 只有在编辑器窗口被激活时才跑（`AppActivate` 一下）。
-4. 更稳的验证：直接看 `%LOCALAPPDATA%\Unity\Editor\Editor.log`（Editor 日志）或构建后 `%USERPROFILE%\AppData\LocalLow\DefaultCompany\COMP4122_GroupProject\Player.log`（真机日志）。
+
+**2026-12-02 实测有效的做法（推荐先试这个）**：
+1. 确保 `MCPForUnity.AutoStartOnLoad` 是 true（一次性的：往 EditorPrefs 写一次即可，之后每次域重载桥接都会自己重启）。检查方式：看 `HKCU\Software\Unity Technologies\Unity Editor 5.x` 下有没有 `MCPForUnity.AutoStartOnLoad_h*`。
+2. Play 之后**先等 45 秒**再发第一条 `execute_code`，因为桥接进程（uv/python 的 `mcp-for-unity.exe`）要重新拉起；之后每 10 秒探一次会话，最多 5 次。这一轮完整跑通了「进 Play → 开局 → 选节点 → 生成 Boss → 打开商店 → 截图 → 退出」。
+3. 如果桥接进程卡死（8080 还 LISTENING 但 `instance_count: 0`），杀掉占 8080 的 `python.exe`（`mcp-for-unity.exe`），再重启 Unity；Unity 起来后激活一下窗口，桥接会自己启动（日志会出现 `Server ready` / `Session connected`）。
+
+其他兜底：
+- 挂住后：`job_kill` 掉 Claude 进程，重启 Unity（杀进程再 `-projectPath` 启动）。
+- 临时加 `Assets/Editor/McpBootstrap.cs`（`[InitializeOnLoad]`，里面 `EditorPrefs.SetBool("MCPForUnity.AutoStartOnLoad", true)`），重启 Unity 让它跑，用完删除。
+- **不想碰 MCP 时**：用 batchmode + `-executeMethod` 跑协程自测（见 6.4.1），完全不经过编辑器 UI。
+- 更稳的验证：直接看 `%LOCALAPPDATA%\Unity\Editor\Editor.log` 或构建后的 `Player.log`。
+
+#### 6.4.1 batchmode 协程自测（不依赖 MCP）
+1. 写一个 runtime 协程脚本（临时放在 `Assets/Scripts/Combat/`），`Start()` 里做断言，每条打印 `[VERIFY] PASS/FAIL`，最后 `EditorApplication.Exit(failures == 0 ? 0 : 1)`（用 `#if UNITY_EDITOR` 包住）。
+2. 写一个 editor 入口（临时 `Assets/Editor/XxxEntry.cs`）：`Run()` 写 `SessionState` 标记 + `EditorApplication.isPlaying = true`；用 `[InitializeOnLoadMethod]` 在**每次域重载后**重新订阅 `playModeStateChanged`，进入 Play 后再创建协程对象（域重载会清掉静态委托，这是关键坑）。
+3. 跑：`Unity.exe -batchmode -projectPath <proj> -executeMethod XxxEntry.Run -logFile <log>`（**不要加 `-quit`**，由脚本自己 Exit），然后 `Select-String "\[VERIFY\]"` 看结果。
+4. 用完删除两个临时文件。测试程序集（asmdef）引用不到 `Assembly-CSharp`，所以不要走 Unity Test Framework 那条路。
 
 ### 6.5 构建 exe（batchmode，推荐）
 1. 写临时 `Assets/Editor/BuildWindows.cs`：
@@ -221,17 +233,18 @@ $p = Start-Process -FilePath $unity -ArgumentList $argline -PassThru -Wait
 
 | 优先级 | 事项 | 负责人 |
 |---|---|---|
-| 高 | 商店刷新权重/保底：现在每店 4 件纯随机，满血还刷纯回血；改为加权（伤害/攻速/生命/减伤高）、每店至少 1 个进攻属性、满血过滤纯回血、价格与单波金币匹配。治疗/重抽按钮仅展示，尚未接入经济逻辑 | B |
-| 高 | 修 UI prefab：所有 Button 的 Raycast Target 打开；删除 Hud/Shop/Evolution 里各自的 EventSystem，场景只留一个 | C |
-| 高 | 地图 UI：替换 B 的 `TempRouteMapGui`，用 `IRunMapEvents/IRunMapCommands`（`MapViewData/MapNodeViewData`） | C |
-| 中 | 角色/敌人/道具图替换（统一色板）+ 3–5 个音效（受击/击杀/拾取/按钮） | C |
-| 中 | 动画确认：C 不做则由 A 用程序动画（浮动/受击闪白/死亡缩放） | C/A |
-| 中 | 武器/技能系统：3 武器 + 3 进化（机制向） | A |
-| 中 | Boss 战：B 的流程已有 Boss 节点/`SpawnExtra`，A 需做 Boss 行为/血条 | A |
+| 高 | 武器/技能系统：3 武器 + 3 进化（机制向），目前只有基础魔杖 | A |
+| 高 | Boss 行为扩展：现在只有追击 + 接触伤害 + 世界空间血条，缺阶段/远程/召唤 | A |
+| 中 | 音效 3–5 个（受击/击杀/拾取/按钮）：C 说来不及，可能需要 A 从 Kenney CC0 包里补 | A |
+| 中 | 商店刷新权重/保底：每店 4 件纯随机，满血还刷纯回血；改为加权（伤害/攻速/生命/减伤高）、每店至少 1 个进攻属性、满血过滤纯回血 | B |
+| 中 | 主菜单 Upgrade / Codex / Settings 三个按钮可点但无反应；Settings 至少要有 Esc 退出 + 音量 | C |
 | 低 | 报告（ACM 3–5 页）+ PPT（15 分钟） | A |
 | 低 | 预告片 1–2 分钟（12/2 22:00） | C |
+| 低 | 出最终包前删掉场景里残留的 `Projectiles/Projectile(Clone)`（运行时对象被保存进了场景） | A |
 
 **技能设计建议（A 可执行）**：魔杖（穿透进化）、环绕刀刃（4 刀进化）、冲击波（二次共振进化）；进化改机制不改纯数值。
+
+已完成（2026-12-02）：B 的暂停菜单/商店重抽、C 的主菜单/地图/商店/进化 UI、沙漠场景美术、角色/敌人/Boss 精灵与 Idle/Walk 动画、Boss 血条、程序化挤压动画、Boss 血量与受击反馈、按行递增的关卡时长。
 
 ---
 
@@ -277,6 +290,29 @@ Play 模式会断 MCP，验证尽量短或看 Editor.log/Player.log。
 
 - [ ] Unity 打开的是 `COMP4122_GroupProject-main`，场景 `SampleScene`
 - [ ] `netstat` 有 8080；`claude mcp list` 显示 UnityMCP Connected
-- [ ] `git status` 干净，main 与 origin 同步（`f316208`）
+- [ ] `git status` 干净，main 与 origin 同步（`97f3f9d`）
 - [ ] `Tools > Flow > Run Self-Check` 通过
 - [ ] v0.2 Release 可下载，exe 能启动到路线地图
+
+---
+
+## 12. 2026-12-02 夜间改动（A，main `f639559` + `97f3f9d`）
+
+一夜之间合并了 B 的 PR #4（Esc 暂停菜单 + 设置 + 本局统计）、PR #5（商店重抽接真逻辑）和 C 的 PR #6（沙漠场景、角色/敌人/Boss 精灵与 Idle/Walk 动画、UI 打磨），修了 C 报的"打 Boss 不掉血"，并补了程序化动画。
+
+**Boss 不掉血的真实原因**（不是命中判定坏了）：
+- `BossStats.maxHealth = 1000`，`SpawnExtra` 再乘以幕的敌人血量系数（第一幕 0.5）→ 实际 500 血；
+- 基础魔杖 2 伤害 / 0.35s ≈ 5.7 DPS → 第一幕 Boss 要打 88 秒、第三幕约 190 秒；
+- 世界空间血条只有两三个世界单位宽，每发只掉不到 1 像素 → 看起来"完全不掉血"。
+- 修复：`RunFlowController.BossStats()` 改成按幕给有效血量 260 / 400 / 540（第一幕约 46 秒基础输出），并把血条在受击 0.08s 内闪白，配合原有的受击闪红。
+
+**新增程序化动画** `Assets/Scripts/Combat/CharacterBob.cs`：
+- 按教程第一期的挤压/拉伸思路：静止时呼吸（±3%），移动时上下弹动（±9%），由 transform 位移驱动，不碰 Animator 的精灵帧；
+- 由 `PlayerController.Awake` / `Enemy.Awake` 在运行时挂上（`TryGetComponent` 保证不重复），所以 `Tools > Combat > Build Prototype Scene` 重建 prefab 也不会丢；
+- Boss 保持静止姿态（世界空间血条是它的子物体，跟着挤压会变形）。
+
+**关卡时长**：`WaveDirector` 从固定 60s 改成 `firstWaveDuration=30` + `waveDurationGrowth=15`（封顶 120s）→ 第 1–6 行分别是 30/45/60/75/90/105 秒；场景里也写了这三个值，方便调。
+
+**UI 尺寸**：商店和进化面板的 CanvasScaler 参考分辨率 1920×1080 → 1600×900（整体放大 20%），布局未动。
+
+**验证方式**（MCP 进 Play 会断，见 6.4）：batchmode + 协程自测跑了 16 项全过——波次 30/45/60/75/90/105、封顶 120、Boss 出生 260 血、投射物命中 260→258→256、CharacterBob 缩放幅度 0.020、第一幕 Boss 预算 260 血 ≈ 46 秒；另外通过 MCP 进 Play 实机截图确认了战斗、Boss 血条和商店面板。
