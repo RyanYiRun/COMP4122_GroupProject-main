@@ -356,6 +356,7 @@ MonoBehaviour:
   skipButton: {fileID: 1747733075411377119}
   healingButton: {fileID: 6437633324475424802}
   rerollButton: {fileID: 4756427532980106799}
+  rerollPriceText: {fileID: 954997151544926880}
 --- !u!114 &8879305532639409667
 MonoBehaviour:
   m_ObjectHideFlags: 0

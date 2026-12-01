@@ -96,7 +96,7 @@ namespace COMP4122.Flow.EditorTools
         {
             ShopEconomy shop = new ShopEconomy();
             shop.Roll(1, new List<string>(), new System.Random(7));
-            Expect(shop.Stock.Count == 4, "shop must offer four items");
+            Expect(shop.Stock.Count == ShopEconomy.OffersPerShop, "shop must offer four items");
 
             HashSet<string> ids = new HashSet<string>();
             foreach (ShopItemDef item in shop.Stock)
@@ -115,6 +115,30 @@ namespace COMP4122.Flow.EditorTools
 
             ShopItemDef whetstone = System.Array.Find(FlowContent.ShopItems, i => i.Id == "whetstone");
             Expect(ShopEconomy.PriceFor(whetstone, 3) == Mathf.RoundToInt(whetstone.BasePrice * 1.6f), "act 3 price scaling");
+
+            // Reroll: cost climbs within a visit, resets on the next visit, scales by act,
+            // shows a full new shelf, and clears the sold marks.
+            List<string> noUnlocks = new List<string>();
+            shop.Roll(1, noUnlocks, new System.Random(3));
+            Expect(shop.RerollCost == 10, $"first reroll should cost 10, got {shop.RerollCost}");
+            HashSet<string> before = new HashSet<string>();
+            foreach (ShopItemDef item in shop.Stock)
+            {
+                before.Add(item.Id);
+            }
+
+            shop.MarkSold(shop.Stock[0].Id);
+            shop.Reroll(noUnlocks, new System.Random(4));
+            Expect(shop.Stock.Count == ShopEconomy.OffersPerShop, "reroll must restock a full shelf");
+            foreach (ShopItemDef item in shop.Stock)
+            {
+                Expect(!before.Contains(item.Id), $"reroll repeated {item.Id}");
+                Expect(shop.Validate(item.Id, 999, false) == null, $"rerolled {item.Id} still marked sold");
+            }
+
+            Expect(shop.RerollCost == 20, $"second reroll should cost 20, got {shop.RerollCost}");
+            shop.Roll(3, noUnlocks, new System.Random(5));
+            Expect(shop.RerollCost == 16, $"act 3 first reroll should cost 16, got {shop.RerollCost}");
         }
 
         private static void CheckEvolutionData()

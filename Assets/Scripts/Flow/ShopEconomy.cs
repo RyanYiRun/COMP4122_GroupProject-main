@@ -14,6 +14,11 @@ namespace COMP4122.Flow
         public const int OffersPerShop = 4;
         public const float PriceGrowthPerAct = 0.3f;
 
+        // Reroll costs 10, 20, 30... within one shop visit, scaled by act like item prices,
+        // so a reroll has to be worth more than a guaranteed buy.
+        public const int RerollBaseCost = 10;
+        public const int RerollCostStep = 10;
+
         private readonly List<ShopItemDef> stock = new List<ShopItemDef>(OffersPerShop);
         private readonly HashSet<string> sold = new HashSet<string>();
 
@@ -21,15 +26,42 @@ namespace COMP4122.Flow
 
         public int Act { get; private set; } = 1;
 
+        public int RerollsThisVisit { get; private set; }
+
+        public int RerollCost => Scale(RerollBaseCost + (RerollCostStep * RerollsThisVisit), Act);
+
         public static int PriceFor(ShopItemDef item, int act)
         {
-            return Mathf.RoundToInt(item.BasePrice * (1f + (PriceGrowthPerAct * Mathf.Max(0, act - 1))));
+            return Scale(item.BasePrice, act);
         }
 
-        /// <summary>Rolls a new shelf. The stock is partly random, so builds adapt to it.</summary>
+        private static int Scale(int basePrice, int act)
+        {
+            return Mathf.RoundToInt(basePrice * (1f + (PriceGrowthPerAct * Mathf.Max(0, act - 1))));
+        }
+
+        /// <summary>Rolls a new shelf for a new shop visit. The stock is partly random, so builds adapt to it.</summary>
         public void Roll(int act, ICollection<string> unlocked, System.Random random)
         {
             Act = Math.Max(1, act);
+            RerollsThisVisit = 0;
+            Restock(unlocked, random, null);
+        }
+
+        /// <summary>
+        /// Replaces the shelf within the same visit and raises the next reroll's cost. Items on the
+        /// current shelf are left out when the pool is big enough, so a reroll always shows something new.
+        /// Does not spend; the caller spends RerollCost first.
+        /// </summary>
+        public void Reroll(ICollection<string> unlocked, System.Random random)
+        {
+            List<ShopItemDef> previous = new List<ShopItemDef>(stock);
+            RerollsThisVisit++;
+            Restock(unlocked, random, previous);
+        }
+
+        private void Restock(ICollection<string> unlocked, System.Random random, List<ShopItemDef> exclude)
+        {
             stock.Clear();
             sold.Clear();
 
@@ -40,6 +72,11 @@ namespace COMP4122.Flow
                 {
                     pool.Add(item);
                 }
+            }
+
+            if (exclude != null && pool.Count - exclude.Count >= OffersPerShop)
+            {
+                pool.RemoveAll(exclude.Contains);
             }
 
             while (stock.Count < OffersPerShop && pool.Count > 0)
