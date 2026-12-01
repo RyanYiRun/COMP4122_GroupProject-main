@@ -74,6 +74,22 @@ namespace COMP4122.UI.Contracts
     }
 
     /// <summary>
+    /// Reroll state for the open shop: gold the next reroll costs and whether the wallet
+    /// covers it. B publishes it when a shop opens and whenever either value changes.
+    /// </summary>
+    public sealed class ShopRerollViewData
+    {
+        public int Cost { get; }
+        public bool Affordable { get; }
+
+        public ShopRerollViewData(int cost, bool affordable)
+        {
+            Cost = cost;
+            Affordable = affordable;
+        }
+    }
+
+    /// <summary>
     /// Presentation-only evolution data. Id is the stable key sent back to B.
     /// </summary>
     public sealed class EvolutionOptionViewData
@@ -102,12 +118,14 @@ namespace COMP4122.UI.Contracts
     /// <summary>
     /// B publishes four offers per shop and two choices per evolution selection.
     /// A purchase result is published once per request. Close events follow accepted
-    /// shop skips/completion or a committed evolution choice.
+    /// shop skips/completion or a committed evolution choice. A reroll republishes
+    /// ShopOpened with the new offers.
     /// </summary>
     public interface IRunFlowUiEvents
     {
         event Action<IReadOnlyList<ShopOfferViewData>> ShopOpened;
         event Action<ShopPurchaseResult> ShopPurchaseResolved;
+        event Action<ShopRerollViewData> ShopRerollChanged;
         event Action ShopClosed;
         event Action<IReadOnlyList<EvolutionOptionViewData>> EvolutionOpened;
         event Action EvolutionClosed;
@@ -120,6 +138,7 @@ namespace COMP4122.UI.Contracts
     public interface IRunFlowUiCommands
     {
         void RequestPurchase(string offerId);
+        void RequestShopReroll();
         void RequestShopSkip();
         void ChooseEvolution(string optionId);
     }

@@ -46,6 +46,7 @@ namespace COMP4122.Flow
 
         public event Action<IReadOnlyList<ShopOfferViewData>> ShopOpened;
         public event Action<ShopPurchaseResult> ShopPurchaseResolved;
+        public event Action<ShopRerollViewData> ShopRerollChanged;
         public event Action ShopClosed;
         public event Action<IReadOnlyList<EvolutionOptionViewData>> EvolutionOpened;
         public event Action EvolutionClosed;
@@ -467,7 +468,33 @@ namespace COMP4122.Flow
         {
             State = RunState.Shop;
             shop.Roll(Act, meta.unlocked, random);
+            PublishShop();
+        }
 
+        /// <summary>
+        /// Spends gold to replace every offer. Republishes ShopOpened so C's panel rebinds its
+        /// cards, then the new reroll cost. Refused (state republished) when the wallet is short.
+        /// </summary>
+        public void RequestShopReroll()
+        {
+            if (State != RunState.Shop)
+            {
+                return;
+            }
+
+            if (wallet.TrySpend(shop.RerollCost))
+            {
+                shop.Reroll(meta.unlocked, random);
+                PublishShop();
+            }
+            else
+            {
+                PublishReroll();
+            }
+        }
+
+        private void PublishShop()
+        {
             List<ShopOfferViewData> offers = new List<ShopOfferViewData>(shop.Stock.Count);
             foreach (ShopItemDef item in shop.Stock)
             {
@@ -475,6 +502,12 @@ namespace COMP4122.Flow
             }
 
             ShopOpened?.Invoke(offers);
+            PublishReroll();
+        }
+
+        private void PublishReroll()
+        {
+            ShopRerollChanged?.Invoke(new ShopRerollViewData(shop.RerollCost, wallet.Coins >= shop.RerollCost));
         }
 
         public void RequestPurchase(string offerId)
@@ -508,6 +541,8 @@ namespace COMP4122.Flow
             }
 
             ShopPurchaseResolved?.Invoke(new ShopPurchaseResult(offerId, true, string.Empty));
+            // Gold went down, so the reroll may no longer be affordable.
+            PublishReroll();
         }
 
         public void RequestShopSkip()
