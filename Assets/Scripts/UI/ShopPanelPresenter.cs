@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using COMP4122.UI.Contracts;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,20 +10,25 @@ namespace COMP4122.UI
     {
         [SerializeField] private CanvasGroup panel;
         [SerializeField] private ShopOfferCardView[] offerCards;
-        [SerializeField] private Button skipButton;        [SerializeField] private Button rerollButton;
+        [SerializeField] private Button skipButton;
+        [SerializeField] private Button healingButton;
+        [SerializeField] private Button rerollButton;
+        [SerializeField] private TMP_Text rerollPriceText;
 
         private IRunFlowUiEvents events;
         private IRunFlowUiCommands commands;
         private bool subscribed;
         private bool setupValid;
 
-private void Awake()
+        private void Awake()
         {
             setupValid = panel != null &&
                          offerCards != null &&
                          offerCards.Length == 4 &&
                          skipButton != null &&
-                         rerollButton != null;
+                         healingButton != null &&
+                         rerollButton != null &&
+                         rerollPriceText != null;
 
             if (setupValid)
             {
@@ -38,10 +44,16 @@ private void Awake()
 
             if (!setupValid)
             {
-                Debug.LogError("ShopPanelPresenter requires a CanvasGroup, exactly four offer cards, a skip button, and a display-only reroll button.", this);
+                Debug.LogError("ShopPanelPresenter requires a CanvasGroup, exactly four offer cards, skip, healing and reroll buttons, and the reroll price text.", this);
             }
 
             DisableUnsupportedActions();
+            // Stays off until B publishes the reroll cost for an open shop.
+            if (rerollButton != null)
+            {
+                rerollButton.interactable = false;
+            }
+
             SetVisible(false);
         }
 
@@ -68,6 +80,11 @@ private void Awake()
                 skipButton.onClick.AddListener(HandleSkipClicked);
             }
 
+            if (rerollButton != null)
+            {
+                rerollButton.onClick.AddListener(HandleRerollClicked);
+            }
+
             Subscribe();
         }
 
@@ -76,6 +93,11 @@ private void Awake()
             if (skipButton != null)
             {
                 skipButton.onClick.RemoveListener(HandleSkipClicked);
+            }
+
+            if (rerollButton != null)
+            {
+                rerollButton.onClick.RemoveListener(HandleRerollClicked);
             }
 
             Unsubscribe();
@@ -90,6 +112,7 @@ private void Awake()
 
             events.ShopOpened += HandleShopOpened;
             events.ShopPurchaseResolved += HandlePurchaseResolved;
+            events.ShopRerollChanged += HandleRerollChanged;
             events.ShopClosed += HandleShopClosed;
             subscribed = true;
         }
@@ -103,6 +126,7 @@ private void Awake()
 
             events.ShopOpened -= HandleShopOpened;
             events.ShopPurchaseResolved -= HandlePurchaseResolved;
+            events.ShopRerollChanged -= HandleRerollChanged;
             events.ShopClosed -= HandleShopClosed;
             subscribed = false;
         }
@@ -178,6 +202,11 @@ private void Awake()
                 skipButton.interactable = true;
             }
 
+            if (rerollButton != null)
+            {
+                rerollButton.interactable = false;
+            }
+
             SetVisible(false);
         }
 
@@ -210,12 +239,40 @@ private void Awake()
             commands.RequestPurchase(offerId);
         }
 
-private void DisableUnsupportedActions()
+        private void DisableUnsupportedActions()
         {
-            if (rerollButton != null)
+            // Healing is display-only for now; reroll is driven by ShopRerollChanged.
+            if (healingButton != null)
             {
-                rerollButton.interactable = false;
+                healingButton.interactable = false;
             }
+        }
+
+        private void HandleRerollChanged(ShopRerollViewData reroll)
+        {
+            if (reroll == null || rerollButton == null)
+            {
+                return;
+            }
+
+            rerollButton.interactable = reroll.Affordable;
+            if (rerollPriceText != null)
+            {
+                rerollPriceText.text = reroll.Cost.ToString();
+            }
+        }
+
+        private void HandleRerollClicked()
+        {
+            if (commands == null)
+            {
+                Debug.LogError("ShopPanelPresenter has no flow command source.", this);
+                return;
+            }
+
+            // Re-enabled by the ShopRerollChanged that follows the reroll.
+            rerollButton.interactable = false;
+            commands.RequestShopReroll();
         }
 
         private void SetVisible(bool visible)
