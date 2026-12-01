@@ -354,6 +354,7 @@ MonoBehaviour:
   - {fileID: 5603179574749264590}
   - {fileID: 7233103354925835010}
   skipButton: {fileID: 1747733075411377119}
+  healingButton: {fileID: 0}
   rerollButton: {fileID: 4756427532980106799}
   rerollPriceText: {fileID: 954997151544926880}
 --- !u!114 &8879305532639409667
@@ -4913,7 +4914,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: 315}
+  m_AnchoredPosition: {x: 0, y: -6}
   m_SizeDelta: {x: 760, y: 60}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &2162811624933195276
