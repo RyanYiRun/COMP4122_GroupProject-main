@@ -22,6 +22,7 @@ namespace COMP4122.Flow.EditorTools
             CheckShop();
             CheckEvolutionData();
             CheckSave();
+            CheckWavePacing();
 
             if (failures == 0)
             {
@@ -144,6 +145,15 @@ namespace COMP4122.Flow.EditorTools
             Expect(shop.RerollCost == 20, $"second reroll should cost 20, got {shop.RerollCost}");
             shop.Roll(3, noUnlocks, new System.Random(5));
             Expect(shop.RerollCost == 16, $"act 3 first reroll should cost 16, got {shop.RerollCost}");
+        }
+
+        private static void CheckWavePacing()
+        {
+            float Pace(float progress) => COMP4122.Combat.WaveDirector.SpawnPace(progress);
+            Expect(Mathf.Approximately(Pace(0.1f), 1f), "first wave should spawn at base rate");
+            Expect(Pace(0.5f) > 1f && Pace(0.5f) < 2f, "density should climb mid-wave");
+            Expect(Mathf.Approximately(Pace(0.8f), 2.5f), "final push should spawn fastest");
+            Expect(Pace(0.95f) == 0f, "no spawns while rewards drop");
         }
 
         private static void CheckEvolutionData()
