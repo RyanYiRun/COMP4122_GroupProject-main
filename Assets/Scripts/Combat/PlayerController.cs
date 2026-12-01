@@ -22,6 +22,9 @@ namespace COMP4122.Combat
 
         private Transform cachedTransform;
         private Vector2 moveDirection;
+        private Animator cachedAnimator;
+        private SpriteRenderer cachedSpriteRenderer;
+        private static readonly int IsMovingParameter = Animator.StringToHash("IsMoving");
 
         /// <summary>Current world position of the player on the playfield plane.</summary>
         public Vector2 Position => cachedTransform.position;
@@ -59,6 +62,8 @@ namespace COMP4122.Combat
         private void Awake()
         {
             cachedTransform = transform;
+            cachedAnimator = GetComponent<Animator>();
+            cachedSpriteRenderer = GetComponent<SpriteRenderer>();
         }
 
         private void Update()
@@ -66,18 +71,21 @@ namespace COMP4122.Combat
             if (!InputEnabled)
             {
                 moveDirection = Vector2.zero;
+                UpdateAnimation();
                 return;
             }
 
             moveDirection = ReadMoveInput();
             if (moveDirection.sqrMagnitude <= 0f)
             {
+                UpdateAnimation();
                 return;
             }
 
             Vector3 position = cachedTransform.position;
             position += (Vector3)(moveDirection * (moveSpeed * Time.deltaTime));
             cachedTransform.position = ClampToPlayfield(position);
+            UpdateAnimation();
         }
 
         private static Vector2 ReadMoveInput()
@@ -98,6 +106,19 @@ namespace COMP4122.Combat
             position.x = Mathf.Clamp(position.x, -halfX, halfX);
             position.y = Mathf.Clamp(position.y, -halfY, halfY);
             return position;
+        }
+
+        private void UpdateAnimation()
+        {
+            if (cachedSpriteRenderer != null && Mathf.Abs(moveDirection.x) > 0.001f)
+            {
+                cachedSpriteRenderer.flipX = moveDirection.x < 0f;
+            }
+
+            if (cachedAnimator != null)
+            {
+                cachedAnimator.SetBool(IsMovingParameter, moveDirection.sqrMagnitude > 0f);
+            }
         }
     }
 }

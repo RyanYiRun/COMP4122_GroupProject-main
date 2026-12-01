@@ -73,9 +73,12 @@ namespace COMP4122.UI
             {
                 iconImage.sprite = fallbackIcon;
                 iconImage.enabled = true;
+                Color iconColor = node.Type == NodeType.Elite
+                    ? new Color(0.72f, 0.42f, 0.95f, 1f)
+                    : Color.white;
                 iconImage.color = node.Selectable || isCurrent
-                    ? Color.white
-                    : new Color(0.72f, 0.72f, 0.72f, 0.72f);
+                    ? iconColor
+                    : new Color(iconColor.r * 0.72f, iconColor.g * 0.72f, iconColor.b * 0.72f, 0.72f);
                 markerText.gameObject.SetActive(false);
             }
             else

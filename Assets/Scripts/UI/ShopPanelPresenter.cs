@@ -26,7 +26,6 @@ namespace COMP4122.UI
                          offerCards != null &&
                          offerCards.Length == 4 &&
                          skipButton != null &&
-                         healingButton != null &&
                          rerollButton != null &&
                          rerollPriceText != null;
 
@@ -44,7 +43,7 @@ namespace COMP4122.UI
 
             if (!setupValid)
             {
-                Debug.LogError("ShopPanelPresenter requires a CanvasGroup, exactly four offer cards, skip, healing and reroll buttons, and the reroll price text.", this);
+                Debug.LogError("ShopPanelPresenter requires a CanvasGroup, exactly four offer cards, skip and reroll buttons, and the reroll price text.", this);
             }
 
             DisableUnsupportedActions();

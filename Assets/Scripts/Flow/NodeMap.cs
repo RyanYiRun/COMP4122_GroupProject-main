@@ -42,7 +42,6 @@ namespace COMP4122.Flow
         private const float BattleWeight = 50f;
         private const float EliteWeight = 15f;
         private const float EventWeight = 20f;
-        private const float ShopWeight = 15f;
 
         public static ActMap Generate(int rows, Random random)
         {
@@ -80,7 +79,7 @@ namespace COMP4122.Flow
             {
                 foreach (MapNode node in grid[r])
                 {
-                    node.Type = PickType(map, node, random);
+                    node.Type = PickType(node, random);
                 }
             }
 
@@ -135,25 +134,15 @@ namespace COMP4122.Flow
             }
         }
 
-        private static NodeType PickType(ActMap map, MapNode node, Random random)
+        private static NodeType PickType(MapNode node, Random random)
         {
             if (node.Row == 0)
             {
                 return NodeType.Battle;
             }
 
-            bool parentIsShop = false;
-            foreach (int p in node.Previous)
-            {
-                if (map.Get(p).Type == NodeType.Shop)
-                {
-                    parentIsShop = true;
-                }
-            }
-
             float elite = node.Row >= 2 ? EliteWeight : 0f;
-            float shop = node.Row >= 2 && !parentIsShop ? ShopWeight : 0f;
-            double roll = random.NextDouble() * (BattleWeight + elite + EventWeight + shop);
+            double roll = random.NextDouble() * (BattleWeight + elite + EventWeight);
 
             if ((roll -= BattleWeight) < 0)
             {
@@ -165,12 +154,7 @@ namespace COMP4122.Flow
                 return NodeType.Elite;
             }
 
-            if ((roll -= EventWeight) < 0)
-            {
-                return NodeType.Event;
-            }
-
-            return NodeType.Shop;
+            return NodeType.Event;
         }
     }
 }

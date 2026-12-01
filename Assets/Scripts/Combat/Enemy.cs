@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace COMP4122.Combat
 {
@@ -61,7 +62,10 @@ namespace COMP4122.Combat
 
         [Header("Visuals")]
         [SerializeField] private SpriteRenderer bodyRenderer;
+        [SerializeField] private Sprite[] bossWalkFrames;
         [SerializeField] private Color hitFlashColor = Color.white;
+        // The boss is drawn untinted (white), so a white flash would not show on it.
+        [SerializeField] private Color bossHitFlashColor = new Color(1f, 0.35f, 0.35f, 1f);
         [SerializeField, Min(0f)] private float hitFlashDuration = 0.08f;
 
         [Header("Defaults")]
@@ -75,6 +79,16 @@ namespace COMP4122.Combat
         [SerializeField, Min(0f)] private float bodyRadius = 0.3f;
 
         private Transform cachedTransform;
+        private Animator cachedAnimator;
+        private static readonly int IsMovingParameter = Animator.StringToHash("IsMoving");
+        private const float BossAnimationFrameDuration = 0.125f;
+        private Sprite defaultSprite;
+        private GameObject bossHealthBarRoot;
+        private Image bossHealthBarFill;
+        private float maxHealth;
+        private float bossAnimationTimer;
+        private int bossFrameIndex;
+        private bool isBoss;
         private Transform target;
         private PlayerHealth playerHealth;
         private EnemyStats activeStats;
@@ -101,6 +115,7 @@ namespace COMP4122.Combat
         private void Awake()
         {
             cachedTransform = transform;
+            cachedAnimator = GetComponent<Animator>();
 
             if (bodyRenderer == null)
             {
@@ -110,6 +125,20 @@ namespace COMP4122.Combat
             if (bodyRenderer != null)
             {
                 baseColor = bodyRenderer.color;
+                defaultSprite = bodyRenderer.sprite;
+            }
+
+            Transform healthBar = transform.Find("Boss Health Bar");
+            if (healthBar != null)
+            {
+                bossHealthBarRoot = healthBar.gameObject;
+                Transform fill = healthBar.Find("Fill");
+                if (fill != null)
+                {
+                    bossHealthBarFill = fill.GetComponent<Image>();
+                }
+
+                bossHealthBarRoot.SetActive(false);
             }
         }
 
@@ -125,7 +154,8 @@ namespace COMP4122.Combat
             cachedTransform = transform;
 
             activeStats = stats != null ? stats : defaultStats;
-            currentHealth = activeStats.maxHealth * Mathf.Max(0.1f, healthScale);
+            maxHealth = activeStats.maxHealth * Mathf.Max(0.1f, healthScale);
+            currentHealth = maxHealth;
             target = chaseTarget;
             playerHealth = chaseHealth;
             knockbackVelocity = Vector2.zero;
@@ -133,17 +163,59 @@ namespace COMP4122.Combat
             flashUntil = 0f;
             dead = false;
             spawned = true;
+            isBoss = activeStats.id == "boss";
+            bossAnimationTimer = 0f;
+            bossFrameIndex = 0;
             position = ClampToPlayfield(worldPosition);
             cachedTransform.position = position;
 
             float scale = activeStats.visualScale;
-            transform.localScale = new Vector3(scale, scale, 1f);
+            cachedTransform.localScale = new Vector3(scale, scale, 1f);
+
+            if (cachedAnimator != null)
+            {
+                bool animatorWasDisabled = !cachedAnimator.enabled;
+                cachedAnimator.enabled = !isBoss;
+                if (!isBoss)
+                {
+                    if (animatorWasDisabled)
+                    {
+                        cachedAnimator.Rebind();
+                    }
+
+                    cachedAnimator.SetBool(IsMovingParameter, false);
+                }
+            }
 
             if (bodyRenderer != null)
             {
-                baseColor = activeStats.tint;
+                baseColor = isBoss ? Color.white : activeStats.tint;
                 bodyRenderer.color = baseColor;
+                bodyRenderer.flipX = false;
+
+                if (isBoss)
+                {
+                    if (bossWalkFrames != null && bossWalkFrames.Length > 0)
+                    {
+                        bodyRenderer.sprite = bossWalkFrames[0];
+                    }
+                    else
+                    {
+                        Debug.LogError("Boss enemy requires boss walk sprites.", this);
+                    }
+                }
+                else if (defaultSprite != null)
+                {
+                    bodyRenderer.sprite = defaultSprite;
+                }
             }
+
+            if (bossHealthBarRoot != null)
+            {
+                bossHealthBarRoot.SetActive(isBoss);
+            }
+
+            UpdateBossHealthBar();
 
             if (!ActiveEnemies.Contains(this))
             {
@@ -161,10 +233,17 @@ namespace COMP4122.Combat
 
             spawned = false;
             dead = true;
+            isBoss = false;
             target = null;
             playerHealth = null;
             knockbackVelocity = Vector2.zero;
             ActiveEnemies.Remove(this);
+
+            if (bossHealthBarRoot != null)
+            {
+                bossHealthBarRoot.SetActive(false);
+            }
+
             gameObject.SetActive(false);
         }
 
@@ -177,6 +256,7 @@ namespace COMP4122.Combat
 
             float dt = Time.deltaTime;
             position = cachedTransform.position;
+            Vector2 frameStartPosition = position;
 
             if (target != null)
             {
@@ -206,11 +286,27 @@ namespace COMP4122.Combat
             position = ClampToPlayfield(position);
             cachedTransform.position = position;
 
+            Vector2 frameMovement = position - frameStartPosition;
+            bool isMoving = frameMovement.sqrMagnitude > 0.000001f;
+            if (bodyRenderer != null && Mathf.Abs(frameMovement.x) > 0.000001f)
+            {
+                bodyRenderer.flipX = frameMovement.x < 0f;
+            }
+
+            if (isBoss)
+            {
+                UpdateBossAnimation(isMoving);
+            }
+            else if (cachedAnimator != null && cachedAnimator.enabled)
+            {
+                cachedAnimator.SetBool(IsMovingParameter, isMoving);
+            }
+
             if (bodyRenderer != null && flashUntil > 0f)
             {
                 if (Time.time < flashUntil)
                 {
-                    bodyRenderer.color = hitFlashColor;
+                    bodyRenderer.color = isBoss ? bossHitFlashColor : hitFlashColor;
                 }
                 else
                 {
@@ -219,6 +315,41 @@ namespace COMP4122.Combat
                 }
             }
         }
+
+        private void UpdateBossAnimation(bool isMoving)
+        {
+            if (bodyRenderer == null || bossWalkFrames == null || bossWalkFrames.Length == 0)
+            {
+                return;
+            }
+
+            if (!isMoving)
+            {
+                bossAnimationTimer = 0f;
+                bossFrameIndex = 0;
+                bodyRenderer.sprite = bossWalkFrames[0];
+                return;
+            }
+
+            bossAnimationTimer += Time.deltaTime;
+            while (bossAnimationTimer >= BossAnimationFrameDuration)
+            {
+                bossAnimationTimer -= BossAnimationFrameDuration;
+                bossFrameIndex = (bossFrameIndex + 1) % bossWalkFrames.Length;
+            }
+
+            bodyRenderer.sprite = bossWalkFrames[bossFrameIndex];
+        }
+
+        private void UpdateBossHealthBar()
+        {
+            if (bossHealthBarFill != null)
+            {
+                bossHealthBarFill.fillAmount = maxHealth > 0f ? Mathf.Clamp01(currentHealth / maxHealth) : 0f;
+            }
+        }
+
+
 
         /// <summary>Applies damage and knockback. The impulse is a velocity change in world units per second.</summary>
         public void TakeDamage(float amount, Vector2 knockbackImpulse)
@@ -229,10 +360,11 @@ namespace COMP4122.Combat
             }
 
             currentHealth -= amount;
+            UpdateBossHealthBar();
 
             if (bodyRenderer != null)
             {
-                bodyRenderer.color = hitFlashColor;
+                bodyRenderer.color = isBoss ? bossHitFlashColor : hitFlashColor;
                 flashUntil = Time.time + hitFlashDuration;
             }
 
@@ -244,6 +376,7 @@ namespace COMP4122.Combat
             }
 
             currentHealth = 0f;
+            UpdateBossHealthBar();
             Die();
         }
 
@@ -282,6 +415,22 @@ namespace COMP4122.Combat
         }
 
         /// <summary>Finds the closest alive enemy to a point within range.</summary>
+        /// <summary>Returns a living boss within range, or null.</summary>
+        public static Enemy FindBoss(Vector2 point, float maxRange)
+        {
+            for (int i = 0; i < ActiveEnemies.Count; i++)
+            {
+                Enemy enemy = ActiveEnemies[i];
+                if (enemy != null && enemy.isBoss && enemy.IsAlive &&
+                    ((Vector2)enemy.cachedTransform.position - point).sqrMagnitude <= maxRange * maxRange)
+                {
+                    return enemy;
+                }
+            }
+
+            return null;
+        }
+
         public static Enemy FindNearest(Vector2 point, float maxRange)
         {
             Enemy best = null;

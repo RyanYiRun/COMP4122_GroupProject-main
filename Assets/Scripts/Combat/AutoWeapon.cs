@@ -28,6 +28,7 @@ namespace COMP4122.Combat
 
         private ComponentPool<Projectile> projectiles;
         private float cooldown;
+        private bool aimAtBossNext;
 
         // Tunables exposed for B's stat system (shop items and evolutions).
         public float Damage { get => damage; set => damage = Mathf.Max(0f, value); }
@@ -65,12 +66,15 @@ namespace COMP4122.Combat
                 return;
             }
 
-            Enemy nearest = Enemy.FindNearest(transform.position, range);
+            // Every other volley goes to the boss and pierces minions, so a swarm cannot shield it.
+            Enemy boss = aimAtBossNext ? Enemy.FindBoss(transform.position, range) : null;
+            Enemy nearest = boss != null ? boss : Enemy.FindNearest(transform.position, range);
             if (nearest == null)
             {
                 return;
             }
 
+            aimAtBossNext = !aimAtBossNext;
             Vector2 origin = transform.position;
             Vector2 aim = ((Vector2)nearest.transform.position - origin).normalized;
             float firstAngle = -0.5f * (projectilesPerShot - 1) * spreadDegrees;
@@ -85,7 +89,7 @@ namespace COMP4122.Combat
 
                 projectile.Bind(projectiles.Release);
                 Vector2 direction = Quaternion.Euler(0f, 0f, firstAngle + (i * spreadDegrees)) * aim;
-                projectile.Fire(origin, direction, projectileSpeed, damage, knockback, projectileLifetime);
+                projectile.Fire(origin, direction, projectileSpeed, damage, knockback, projectileLifetime, boss);
             }
 
             cooldown = fireInterval;

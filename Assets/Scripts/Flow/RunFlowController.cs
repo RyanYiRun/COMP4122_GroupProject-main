@@ -20,8 +20,8 @@ namespace COMP4122.Flow
     }
 
     /// <summary>
-    /// B's run state machine: map -> node (battle / elite / event / shop / boss) -> shop after
-    /// every fight -> map ... -> boss -> evolution -> next act. It drives A's WaveDirector,
+    /// B's run state machine: map -> battle / elite / event / boss -> post-combat shop
+    /// -> map ... -> boss -> evolution -> next act. It drives A's WaveDirector,
     /// feeds C's shop and evolution panels, and keeps meta progress in a save file.
     /// </summary>
     [DisallowMultipleComponent]
@@ -320,9 +320,8 @@ namespace COMP4122.Flow
             switch (node.Type)
             {
                 case NodeType.Shop:
-                    nodesCleared++;
-                    OpenShop();
-                    break;
+                    Debug.LogError("[RunFlow] Shop nodes are not selectable; shops are opened after combat.", this);
+                    return;
                 case NodeType.Event:
                     ResolveEvent();
                     break;
@@ -390,6 +389,7 @@ namespace COMP4122.Flow
         private void CompleteCombat()
         {
             waveDirector.ClearField();
+            health.Heal(health.MaximumHealth);
             SetPlayerActive(false);
             nodesCleared++;
 

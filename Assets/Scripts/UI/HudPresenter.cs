@@ -14,6 +14,7 @@ namespace COMP4122.UI
 
         private Canvas hudCanvas;
         private GameObject timerPanel;
+        private GameObject healthPanel;
         private IRunHudEventSource eventSource;
         private bool subscribed;
 
@@ -23,11 +24,14 @@ namespace COMP4122.UI
             timerPanel = waveText != null && waveText.transform.parent != null
                 ? waveText.transform.parent.gameObject
                 : null;
+            healthPanel = healthSlider != null && healthSlider.transform.parent != null
+                ? healthSlider.transform.parent.gameObject
+                : null;
 
-            if (hudCanvas == null || timerPanel == null ||
+            if (hudCanvas == null || timerPanel == null || healthPanel == null ||
                 healthSlider == null || healthText == null || coinsText == null || waveText == null)
             {
-                Debug.LogError("HudPresenter requires a Canvas, timer panel, health slider, and health, coins, and timer text references.", this);
+                Debug.LogError("HudPresenter requires a Canvas, timer and health panels, health slider, and health, coins, and timer text references.", this);
             }
         }
 
@@ -84,7 +88,7 @@ namespace COMP4122.UI
                 return;
             }
 
-            if (hudCanvas == null || timerPanel == null ||
+            if (hudCanvas == null || timerPanel == null || healthPanel == null ||
                 healthSlider == null || healthText == null || coinsText == null || waveText == null)
             {
                 Debug.LogError("HudPresenter has missing UI references and cannot display the HUD snapshot.", this);
@@ -92,6 +96,7 @@ namespace COMP4122.UI
             }
 
             hudCanvas.enabled = snapshot.ShowRunHud;
+            healthPanel.SetActive(snapshot.ShowCombatTimer);
             timerPanel.SetActive(snapshot.ShowCombatTimer);
             healthSlider.minValue = 0f;
             healthSlider.maxValue = snapshot.MaximumHealth;

@@ -74,16 +74,30 @@ namespace COMP4122.Flow
                 }
             }
 
-            if (exclude != null && pool.Count - exclude.Count >= OffersPerShop)
+            // Prefer items not on the last shelf; top up from it only when the pool is too small.
+            List<ShopItemDef> repeats = new List<ShopItemDef>();
+            if (exclude != null)
             {
-                pool.RemoveAll(exclude.Contains);
+                foreach (ShopItemDef item in exclude)
+                {
+                    if (pool.Remove(item))
+                    {
+                        repeats.Add(item);
+                    }
+                }
             }
 
-            while (stock.Count < OffersPerShop && pool.Count > 0)
+            Draw(pool, random);
+            Draw(repeats, random);
+        }
+
+        private void Draw(List<ShopItemDef> source, System.Random random)
+        {
+            while (stock.Count < OffersPerShop && source.Count > 0)
             {
-                int index = random.Next(pool.Count);
-                stock.Add(pool[index]);
-                pool.RemoveAt(index);
+                int index = random.Next(source.Count);
+                stock.Add(source[index]);
+                source.RemoveAt(index);
             }
         }
 
