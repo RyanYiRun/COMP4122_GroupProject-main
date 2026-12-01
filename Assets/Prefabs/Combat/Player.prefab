@@ -138,6 +138,8 @@ MonoBehaviour:
   projectileLifetime: 1.2
   projectilePrewarm: 64
   projectileCapacity: 128
+  aimCursor: {fileID: 2800000, guid: 2c348ba70f74d3540bfe91e362040edd, type: 3}
+  aimCursorHotspot: {x: 2, y: 2}
   projectilesPerShot: 1
   spreadDegrees: 12
 --- !u!95 &3235434144659071275
