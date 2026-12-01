@@ -63,6 +63,20 @@ namespace COMP4122.Flow
 
         public RunSummaryViewData LastSummary { get; private set; }
 
+        public bool IsPaused { get; private set; }
+
+        public int TotalActs => acts;
+
+        public int NodesCleared => nodesCleared;
+
+        /// <summary>One-based row of the node being played (boss row = TotalRows); 0 before the first pick.</summary>
+        public int CurrentRow => current != null ? current.Row + 1 : 0;
+
+        public int TotalRows => map != null ? map.Rows + 1 : 0;
+
+        // Survives the scene reload so Restart Run skips the main menu.
+        private static bool startRunOnNextLoad;
+
         private WaveDirector waveDirector;
         private CoinWallet wallet;
         private PlayerHealth health;
@@ -83,6 +97,7 @@ namespace COMP4122.Flow
         private bool waveTimerDone;
         private bool bossDefeated;
         private bool weaponUsable;
+        private float timeScaleBeforePause = 1f;
         private Enemy boss;
 
         private void Awake()
@@ -109,6 +124,11 @@ namespace COMP4122.Flow
             {
                 gameObject.AddComponent<RunOverGui>();
             }
+
+            if (GetComponent<PauseMenu>() == null)
+            {
+                gameObject.AddComponent<PauseMenu>();
+            }
         }
 
         private void Start()
@@ -119,6 +139,19 @@ namespace COMP4122.Flow
             BindPresenters();
             waveDirector.WaveEnded += HandleWaveEnded;
             health.Died += HandlePlayerDied;
+
+            if (startRunOnNextLoad)
+            {
+                startRunOnNextLoad = false;
+                if (BeginRunFromMenu())
+                {
+                    MainMenuPresenter menu = FindObjectOfType<MainMenuPresenter>();
+                    if (menu != null)
+                    {
+                        menu.gameObject.SetActive(false);
+                    }
+                }
+            }
         }
 
         private void OnDestroy()
@@ -597,6 +630,63 @@ namespace COMP4122.Flow
             string headline = won ? "You cleared every act!" : $"You fell in act {Act}.";
             LastSummary = new RunSummaryViewData(won, Act, nodesCleared, string.IsNullOrEmpty(unlocks) ? headline : headline + "\n" + unlocks);
             RunEnded?.Invoke(LastSummary);
+        }
+
+        /// <summary>
+        /// Freezes or resumes the run. Refused on the main menu and after the run has ended.
+        /// The weapon is switched off while paused so it cannot fire at timeScale 0.
+        /// </summary>
+        public bool SetPaused(bool paused)
+        {
+            if (paused == IsPaused)
+            {
+                return true;
+            }
+
+            if (paused && (State == RunState.Ended || State == RunState.Starting))
+            {
+                return false;
+            }
+
+            IsPaused = paused;
+            if (paused)
+            {
+                timeScaleBeforePause = Time.timeScale;
+                Time.timeScale = 0f;
+                SetPlayerActive(false);
+            }
+            else
+            {
+                Time.timeScale = timeScaleBeforePause;
+                SetPlayerActive(State == RunState.Combat);
+            }
+
+            return true;
+        }
+
+        /// <summary>Ends the run as a loss (restart / quit from the pause menu). Meta progress is saved.</summary>
+        public void AbandonRun()
+        {
+            IsPaused = false;
+            if (State != RunState.Ended)
+            {
+                EndRun(false);
+            }
+        }
+
+        /// <summary>Abandons the run and starts a fresh one straight away, skipping the main menu.</summary>
+        public void RestartRun()
+        {
+            AbandonRun();
+            startRunOnNextLoad = true;
+            StartNewRun();
+        }
+
+        /// <summary>Wipes meta progress (unlocks, bosses, best act) on disk and in memory.</summary>
+        public void ResetMetaProgress()
+        {
+            meta = new MetaSaveData { runsStarted = 1 };
+            MetaSave.Save(meta, savePath);
         }
 
         public void StartNewRun()
