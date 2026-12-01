@@ -31,6 +31,7 @@ namespace COMP4122.Flow
         private GameObject root;
         private GameObject mainPage;
         private GameObject settingsPage;
+        private TMP_Text title;
         private TMP_Text statsText;
         private TMP_Text volumeLabel;
         private TMP_Text fullscreenLabel;
@@ -40,6 +41,7 @@ namespace COMP4122.Flow
         private readonly List<Vector2Int> resolutions = new List<Vector2Int>();
         private bool fullscreen;
         private bool resetArmed;
+        private bool fromMainMenu;
 
         public bool IsOpen => root != null && root.activeSelf;
 
@@ -86,6 +88,14 @@ namespace COMP4122.Flow
             ShowMain();
         }
 
+        /// <summary>Opens only the settings page, from the main menu; Back or Esc closes it.</summary>
+        public void OpenSettingsFromMenu()
+        {
+            fromMainMenu = true;
+            root.SetActive(true);
+            ShowSettings();
+        }
+
         private void Close()
         {
             root.SetActive(false);
@@ -95,6 +105,16 @@ namespace COMP4122.Flow
         private void ShowMain()
         {
             settingsPage.SetActive(false);
+            if (fromMainMenu)
+            {
+                // No run is paused here, so just close back to the main menu.
+                fromMainMenu = false;
+                root.SetActive(false);
+                return;
+            }
+
+            title.text = "PAUSED";
+
             mainPage.SetActive(true);
             statsText.text = BuildStats();
         }
@@ -103,6 +123,7 @@ namespace COMP4122.Flow
         {
             mainPage.SetActive(false);
             settingsPage.SetActive(true);
+            title.text = fromMainMenu ? "SETTINGS" : "PAUSED";
             resetArmed = false;
             resetLabel.text = "Reset Progress";
             volumeSlider.SetValueWithoutNotify(GameSettings.Volume);
@@ -237,7 +258,7 @@ namespace COMP4122.Flow
             RectTransform panel = NewImage("Panel", root.transform, PanelColor);
             Place(panel, Vector2.zero, new Vector2(960f, 600f));
 
-            TMP_Text title = NewText("Title", panel, "PAUSED", 46f, AccentColor, TextAlignmentOptions.Center);
+            title = NewText("Title", panel, "PAUSED", 46f, AccentColor, TextAlignmentOptions.Center);
             Place(title.rectTransform, new Vector2(0f, 250f), new Vector2(900f, 60f));
 
             mainPage = NewPage("Main", panel);
