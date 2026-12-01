@@ -8,6 +8,7 @@ namespace COMP4122.UI
     {
         [SerializeField] private Button startGameButton;
         [SerializeField] private Button quitButton;
+        [SerializeField] private Button settingsButton;
 
         private RunFlowController runFlow;
 
@@ -37,6 +38,11 @@ namespace COMP4122.UI
             {
                 quitButton.onClick.AddListener(HandleQuitClicked);
             }
+
+            if (settingsButton != null)
+            {
+                settingsButton.onClick.AddListener(HandleSettingsClicked);
+            }
         }
 
         private void OnDisable()
@@ -50,6 +56,24 @@ namespace COMP4122.UI
             {
                 quitButton.onClick.RemoveListener(HandleQuitClicked);
             }
+
+            if (settingsButton != null)
+            {
+                settingsButton.onClick.RemoveListener(HandleSettingsClicked);
+            }
+        }
+
+        private void HandleSettingsClicked()
+        {
+            // RunFlowController adds the PauseMenu in its own Awake, so look it up on click.
+            PauseMenu pauseMenu = runFlow != null ? runFlow.GetComponent<PauseMenu>() : null;
+            if (pauseMenu == null)
+            {
+                Debug.LogError("MainMenuPresenter could not find the PauseMenu that owns the settings page.", this);
+                return;
+            }
+
+            pauseMenu.OpenSettingsFromMenu();
         }
 
         private void HandleStartGameClicked()
