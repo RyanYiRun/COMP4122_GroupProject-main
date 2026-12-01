@@ -1,0 +1,282 @@
+# EVOTURE — COMP4122 项目交接文档
+
+> 给下一位接手的 agent / 新会话读。最后更新：2026-12-01 13:10（main `f316208`）
+> 目标：继续完成 A 的部分（战斗/技能/Boss/整合/报告/PPT），并配合 B、C 合并。
+
+---
+
+## 0. 一句话现状
+
+Unity 2022.3.62f3c1 单场景原型，**战斗核心 + B 的流程/商店/进化/存档已合并，Windows 包 v0.2 可玩**。
+下一步是：武器/技能系统、Boss 战、C 的地图 UI/美术/音效、报告与 PPT。
+
+---
+
+## 1. 路径与链接
+
+| 项 | 值 |
+|---|---|
+| 本地工程 | `C:\Users\15302\Downloads\game design\COMP4122_GroupProject-main` |
+| GitHub | https://github.com/RyanYiRun/COMP4122_GroupProject-main （public） |
+| 当前 main | `f316208 Add changelog for v0.2` |
+| Release v0.2 | https://github.com/RyanYiRun/COMP4122_GroupProject-main/releases/tag/v0.2 |
+| exe 资源 | `COMP4122_Windows_v2.zip`（29.3 MB） |
+| Unity 编辑器 | `D:\Unity\Editor\2022.3.62f3c1\Editor\Unity.exe` |
+| Claude Code CLI | `C:\Users\15302\AppData\Roaming\npm\claude.cmd` |
+| MCP for Unity | 包 `com.coplaydev.unity-mcp` 10.3.0，HTTP `127.0.0.1:8080/mcp` |
+| Brotato 教程转录 | `C:\Users\15302\Desktop\brotato教程`（第 1–8 期 + power up card） |
+| 工作区 | `C:\Users\15302\Documents\deepseek-harness\default-workspace`（截图、构建日志、deliverables） |
+
+协作账号：`0oPerryo0`（B）、`TommyLuk0814`（C）已被加为 collaborator，可直接 push。
+
+---
+
+## 2. 分工（已定，不要改）
+
+| 人 | 负责 |
+|---|---|
+| **A**（本会话） | 接口契约、主场景、战斗核心（移动/自动攻击/敌人/刷怪/金币）、Boss、整合打包、报告统稿、PPT |
+| **B** | 运行状态机、节点地图、商店经济、进化数据、存档（`Assets/Scripts/Flow/`） |
+| **C** | HUD、商店/进化 UI、地图 UI、美术、音效、预告片（`Assets/Scripts/UI/`、`Assets/Art/`、`Assets/Audio/`、`Assets/Prefabs/UI/`） |
+
+协作规则：A 只写 `Assets/Scripts/Combat/` 与主场景；B 写 `Assets/Scripts/Flow/`；C 写 UI/美术/音频。
+场景文件冲突最难合，谁要改场景先沟通；`.meta` 文件必须提交，不能删。
+
+---
+
+## 3. 当前能玩什么
+
+流程：临时 IMGUI 地图选点 → 节点战斗（3 波）→ 商店（可点击购买）→ Boss → 进化（C 面板）→ 下一幕；含存档/解锁。
+
+- 玩家：WASD、边界钳制、100 血、受击 0.5s 无敌帧、死亡冻结（`Time.timeScale = 0`）
+- 魔杖：自动锁最近敌人，2 伤害 / 0.35s，池化投射物，击退
+- 敌人：Grunt 3 血（红）/ Runner 1 血（橙）/ Brute 8 血（紫，Wave 2 起），每波 +33%，加权刷怪
+- 刷怪：第一波间隔 0.95s，每波 -0.12s；从屏幕边缘外生成；对象池 240/300
+- 金币：击杀掉落、磁吸拾取、`CoinWallet`；HUD 实时显示
+- 软碰撞：敌人互相挤开 + 玩家撞怪有阻力（`EnemySeparation`）
+- HUD：`RunHudSource` 聚合血/金币/波次，通过 C 的 `IRunHudEventSource` 绑定
+
+---
+
+## 4. 工程结构
+
+```
+Assets/
+├─ Scenes/SampleScene.unity          A：主场景
+├─ Scripts/
+│  ├─ Combat/                        A：战斗与整合
+│  │  ├─ PlayerController.cs         移动/边界/被推
+│  │  ├─ PlayerHealth.cs             血量/无敌/死亡事件
+│  │  ├─ Enemy.cs + EnemyStats       追击/接触伤害/击退/受击闪白
+│  │  ├─ EnemySeparation.cs          软碰撞（敌人-敌人、敌人-玩家）
+│  │  ├─ ComponentPool.cs            定容组件池（禁止运行时 Instantiate/Destroy）
+│  │  ├─ AutoWeapon.cs               自动索敌/多弹/属性公开
+│  │  ├─ Projectile.cs               池化投射物/距离命中
+│  │  ├─ Coin.cs / CoinWallet.cs     掉落/磁吸/钱包
+│  │  ├─ WaveDirector.cs             波次/刷怪/敌人表/金币/外部驱动钩子
+│  │  ├─ RunHudSource.cs             IRunHudEventSource 实现
+│  │  ├─ HudBinder.cs                绑定 C 的 HudPresenter
+│  │  ├─ RunDeathHandler.cs          死亡冻结
+│  │  └─ UiEventSystemBootstrap.cs   运行时修 EventSystem/按钮 Raycast（C 修好 prefab 后可删）
+│  ├─ Flow/                          B：流程/数据
+│  │  ├─ RunFlowController.cs        状态机/商店/进化/事件
+│  │  ├─ NodeMap.cs                  分支地图生成
+│  │  ├─ ShopEconomy.cs              商店刷新/价格/校验
+│  │  ├─ FlowData.cs                 商品/进化/事件/成就数据
+│  │  ├─ MetaSave.cs                 跨局存档
+│  │  ├─ PlayerStats.cs              属性 modifier
+│  │  ├─ RunMapContracts.cs          地图 UI 契约
+│  │  └─ TempRouteMapGui.cs          临时 IMGUI 地图
+│  └─ UI/                            C：HUD/商店/进化面板
+├─ Sprites/Combat/                   A：占位贴图（玩家/敌人/投射物/金币）
+├─ Prefabs/Combat/                   A：Player/Enemy/Projectile/Coin prefab
+├─ Prefabs/UI/                       C：Hud/Shop/Evolution prefab
+├─ Art/、Audio/                      Kenney CC0 素材（C 负责替换/使用）
+└─ TextMesh Pro/
+```
+
+`Assets/Scripts/Combat/Editor/CombatSceneSetup.cs`：菜单 `Tools > Combat > Build Prototype Scene`，可重建占位贴图、4 个 prefab、主场景。**会重置 Systems 上的战斗组件，运行前确认 B 的 RunFlow 对象还在场景里。**
+
+---
+
+## 5. 关键实现决策
+
+### 5.1 战斗
+- **不用 Rigidbody2D/Collider2D**：敌人 Transform 追击，平方距离判定；投射物也是距离命中。
+- **对象池**：`ComponentPool<T>` 预热 + 固定容量，只做 `SetActive`，运行时不 Instantiate/Destroy。
+- **敌人注册表**：`Enemy.Active` 静态列表，供武器索敌、投射物命中、分离系统使用。
+- **数值**：`EnemyStats` 是普通 C# 类（非 ScriptableObject），避免三人合并资产冲突；刷怪表 `enemyTypes` 带 `minWave`/`spawnWeight`。
+- **每波血量**：`WaveDirector` 里 `waveScale = 1 + (CurrentWave-1)*0.33`，再乘 B 传入的 `enemyHealthScale`。
+- **HUD 契约**：A 实现 `IRunHudEventSource`（`RunHudSource`），发布完整 `HudSnapshot`；`HudBinder` 调 C 的 `HudPresenter.Bind`，并关掉 `UiPrefabPreviewHarness.previewOnPlay`。
+- **死亡冻结**：`RunDeathHandler` 订阅 `PlayerHealth.Died` → 关输入 + `Time.timeScale = 0`；B 开新局时恢复。
+
+### 5.2 流程（B）
+- `RunFlowController` 实现 `IRunFlowUiEvents/IRunFlowUiCommands/IRunMapEvents/IRunMapCommands`；地图→节点→商店→地图→Boss→进化→下一幕，3 幕 × 6 行。
+- 对 A 的钩子：`WaveDirector.ExternallyDriven/StartWave/SpawnExtra/ClearField/WaveEnded`、`Enemy.Spawn(healthScale)`、`Coin.CollectNow`、`AutoWeapon` 属性、`PlayerHealth.DamageTakenMultiplier/SetMaximumHealth`、`PlayerController.MoveSpeed`。
+- 存档：`evoture_meta.json`（`Application.persistentDataPath`），原子写入，坏档 `.bak`。
+
+### 5.3 UI 修复（重要）
+C 的 UI prefab 有两个问题，导致商店/进化按钮点不动：
+1. **所有 Graphic 的 `m_RaycastTarget` 都是 0**（38 个）；
+2. **Hud/Shop/Evolution 三个 prefab 各自带一个 EventSystem + StandaloneInputModule**，场景里同时有 3 个。
+
+A 的兜底：`UiEventSystemBootstrap`（挂在 Systems）在 Play 时禁用所有 prefab EventSystem、只保留一个运行时创建的，并重新打开每个 Button 的 `targetGraphic.raycastTarget`。日志：
+```
+[UI] Disabled 3 prefab EventSystem(s); keeping one runtime EventSystem.
+[UI] Re-enabled raycastTarget on 6 button graphic(s).
+```
+**C 修好 prefab 后可以删除这个兜底。**
+
+---
+
+## 6. 用 Claude + MCP 操作 Unity 的工作流（重点）
+
+原则：**代码/文件自己写；Unity 编辑器内部状态（场景、GameObject、组件、prefab、Console、构建）交给 Claude Code + MCP。**
+
+### 6.1 环境
+- Unity 必须处于打开状态（编辑器进程内跑 MCP 桥）。
+- 桥监听 `127.0.0.1:8080/mcp`；检查：`netstat -ano | findstr ":8080"`。
+- 在工程目录下执行 `claude mcp list`，应看到 `UnityMCP ... ✓ Connected`。
+- 桥没起来：Unity 里 `Ctrl+Shift+M` 打开 MCP 窗口 → Start Server（这是人工步骤）。
+- Claude 的模型是 DeepSeek（CC Switch 配置），但 MCP 工具可用。
+
+### 6.2 标准调用
+```powershell
+cd "C:\Users\15302\Downloads\game design\COMP4122_GroupProject-main"
+$prompt = @'
+按顺序执行，不要修改代码或场景：
+1) 调用 refresh_unity 刷新并等待编译，然后用 read_console 读 error，有错误原样返回并停止。
+2) 用 execute_menu_item 执行菜单 Tools/Flow/Run Self-Check。
+3) 等待 3 秒，read_console 读最近 50 条日志，原样返回。
+4) 用简短中文回答结果。
+'@
+$out = claude -p $prompt --allowedTools "mcp__UnityMCP__*" --output-format json 2>&1
+$json = ($out | Where-Object { $_ -match '^\{' } | Select-Object -Last 1) | ConvertFrom-Json
+Write-Output $json.result
+```
+
+要点：
+- **cwd 必须是工程目录**，否则 Claude 看不到 `UnityMCP`。
+- `--allowedTools "mcp__UnityMCP__*"` 预授权；非交互模式没有弹窗。
+- `--output-format json`，取最后一行 JSON 的 `result`；`is_error`/`permission_denials` 也检查。
+- **提示词里尽量别用双引号**：PowerShell/cmd 传参时会把内容截断，Claude 只收到半句。用中文/无反引号写法。
+- 菜单路径要写完整（如 `Tools/Flow/Run Self-Check`），Claude 有时会自行截断，提示里强调“完整、不要截断”。
+
+### 6.3 常用任务模板
+- 看 Console：`read_console`（`action=get`，`types=[error|warning|all]`，`count`）。
+- 强制刷新/编译：`refresh_unity`。
+- 执行菜单：`execute_menu_item`（`menu_path`）。
+- 跑 C#：`execute_code`（`action=execute`，`code`，**代码必须 `return` 一个值**，否则报 `not all code paths return a value`）。
+- Play/Stop：`manage_editor`（`action=play|stop|pause`）。
+- 场景层级：`manage_scene`（`action=get_hierarchy`）。
+- 组件/prefab：`manage_components`、`manage_prefabs`、`manage_gameobject`。
+- 构建：`manage_build` 或 `BuildPipeline.BuildPlayer`（见 6.5）。
+
+### 6.4 Play 模式的坑（重要）
+进入 Play 会触发域重载，**MCP session 经常断**（`Unity session not ready / ping not answered`），Claude 的 Play 任务会挂住。
+处理：
+1. 尽量把 Play 验证拆短：`play` → 等 3–5s → 读一次 Console/截图 → `stop`。
+2. 挂住后：`job_kill` 掉 Claude 进程，重启 Unity（杀进程再 `-projectPath` 启动）。
+3. 恢复 MCP：需要时临时加 `Assets/Editor/McpBootstrap.cs`（`[InitializeOnLoadMethod]`，反射调 `MCPServiceLocator.Server.StartLocalHttpServer` + `Bridge.StartAsync`），重启 Unity 让它跑；用完删除。注意 `EditorApplication.delayCall` 只有在编辑器窗口被激活时才跑（`AppActivate` 一下）。
+4. 更稳的验证：直接看 `%LOCALAPPDATA%\Unity\Editor\Editor.log`（Editor 日志）或构建后 `%USERPROFILE%\AppData\LocalLow\DefaultCompany\COMP4122_GroupProject\Player.log`（真机日志）。
+
+### 6.5 构建 exe（batchmode，推荐）
+1. 写临时 `Assets/Editor/BuildWindows.cs`：
+```csharp
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+public static class BuildWindows {
+  public static void Build() {
+    var options = new BuildPlayerOptions {
+      scenes = new[] { "Assets/Scenes/SampleScene.unity" },
+      locationPathName = "Builds/Windows/COMP4122.exe",
+      target = BuildTarget.StandaloneWindows64
+    };
+    var report = BuildPipeline.BuildPlayer(options);
+    Debug.Log($"[Build] result={report.summary.result} size={report.summary.totalSize}");
+  }
+}
+```
+2. **关掉 Unity**（先 `Ctrl+S` 保存场景），然后：
+```powershell
+$unity = 'D:\Unity\Editor\2022.3.62f3c1\Editor\Unity.exe'
+$proj = 'C:\Users\15302\Downloads\game design\COMP4122_GroupProject-main'
+$log = 'C:\Users\15302\Documents\deepseek-harness\default-workspace\unity_build.log'
+$argline = '-batchmode -nographics -quit -projectPath "' + $proj + '" -executeMethod BuildWindows.Build -logFile "' + $log + '"'
+$p = Start-Process -FilePath $unity -ArgumentList $argline -PassThru -Wait
+"EXIT=" + $p.ExitCode
+```
+3. 看日志 `[Build] result=Succeeded`；**exe 启动器时间戳可能不变，但 `COMP4122_Data/level0` 会是新时间**，以 Data 为准。
+4. 删除 `BuildWindows.cs` 和 `.meta`，重新打开 Unity。
+
+### 6.6 截图/验证
+- 编辑器 Play 内截图：`ScreenCapture.CaptureScreenshot("Screenshots/xxx.png")`（execute_code）。
+- 独立 exe 截图：工作区 `capture_printwindow.py`（PrintWindow，DPI-aware，能抓被遮挡的窗口）；`capture_full.py` 截全屏。
+- 玩家移动量化：`measure_player.py`（按蓝色像素算质心）。
+
+---
+
+## 7. 已知问题与下一步
+
+| 优先级 | 事项 | 负责人 |
+|---|---|---|
+| 高 | 商店刷新权重/保底：现在 10 抽 3 纯随机，满血还刷纯回血；改为加权（伤害/攻速/生命/减伤高）、每店至少 1 个进攻属性、满血过滤纯回血、价格与单波金币匹配 | B |
+| 高 | 修 UI prefab：所有 Button 的 Raycast Target 打开；删除 Hud/Shop/Evolution 里各自的 EventSystem，场景只留一个 | C |
+| 高 | 地图 UI：替换 B 的 `TempRouteMapGui`，用 `IRunMapEvents/IRunMapCommands`（`MapViewData/MapNodeViewData`） | C |
+| 中 | 角色/敌人/道具图替换（统一色板）+ 3–5 个音效（受击/击杀/拾取/按钮） | C |
+| 中 | 动画确认：C 不做则由 A 用程序动画（浮动/受击闪白/死亡缩放） | C/A |
+| 中 | 武器/技能系统：3 武器 + 3 进化（机制向） | A |
+| 中 | Boss 战：B 的流程已有 Boss 节点/`SpawnExtra`，A 需做 Boss 行为/血条 | A |
+| 低 | 报告（ACM 3–5 页）+ PPT（15 分钟） | A |
+| 低 | 预告片 1–2 分钟（12/2 22:00） | C |
+
+**技能设计建议（A 可执行）**：魔杖（穿透进化）、环绕刀刃（4 刀进化）、冲击波（二次共振进化）；进化改机制不改纯数值。
+
+---
+
+## 8. 常见坑
+
+1. **PowerShell 5.1**：`Invoke-WebRequest` 没有 `-SkipHttpErrorCheck`，用 try/catch 读 `$_.Exception.Response`；GitHub API 中文要用 UTF-8 字节（`[Text.Encoding]::UTF8.GetBytes($json)`），否则变 `??`。
+2. `Compress-Archive` 在本机缺程序集，打 zip 用 `tar -a -c -f out.zip *`。
+3. 文件工具要求“先读后写”；如果文件被 PowerShell 改过，需要重新 read 再 edit。
+4. `.meta` 必须提交；`Library/`、`Builds/`、`Screenshots/` 已 gitignore。
+5. 不要动 C 的 `Assets/Scripts/UI/` 代码和 `Assets/Art`、`Assets/Audio`；不要改 B 的 Flow 逻辑（除非协调）。
+6. 场景冲突：A 的 `SampleScene` 是共享文件，改动前先 `git pull`，改完立即提交。
+7. MCP 在 Play 模式容易断，见 6.4。
+8. GitHub 凭据缓存在 Git Credential Manager，当前账号 `RyanYiRun`；旧账号 `1530212852-stack` 的仓库已弃用。
+
+---
+
+## 9. 关键文件索引
+
+- 战斗：`Assets/Scripts/Combat/PlayerController.cs`、`PlayerHealth.cs`、`Enemy.cs`、`EnemySeparation.cs`、`ComponentPool.cs`、`AutoWeapon.cs`、`Projectile.cs`、`Coin.cs`、`WaveDirector.cs`、`RunHudSource.cs`、`HudBinder.cs`、`RunDeathHandler.cs`、`UiEventSystemBootstrap.cs`
+- 流程：`Assets/Scripts/Flow/RunFlowController.cs`、`NodeMap.cs`、`ShopEconomy.cs`、`FlowData.cs`、`MetaSave.cs`、`RunMapContracts.cs`、`TempRouteMapGui.cs`
+- UI：`Assets/Scripts/UI/RunUiContracts.cs`、`HudPresenter.cs`、`ShopPanelPresenter.cs`、`EvolutionPanelPresenter.cs`
+- 场景/预制体：`Assets/Scenes/SampleScene.unity`、`Assets/Prefabs/Combat/*`、`Assets/Prefabs/UI/*`
+- 工具：`Assets/Scripts/Combat/Editor/CombatSceneSetup.cs`
+- 文档：`README.md`、`CHANGELOG.md`、本文件
+
+---
+
+## 10. 新会话开场建议
+
+```
+读 PROJECT_HANDOFF.md 和 README.md，先只读：
+1) 确认 Unity 2022.3.62f3c1 已打开、8080 在监听、claude mcp list 里 UnityMCP 已连接；
+2) git pull，确认 main 干净；
+3) 用 Claude 跑 Tools > Flow > Run Self-Check 并读 Console；
+4) 再开始改动，一次一个可验证的小步。
+Unity 内部操作交给 Claude（cwd 必须是工程目录，--allowedTools "mcp__UnityMCP__*"），
+Play 模式会断 MCP，验证尽量短或看 Editor.log/Player.log。
+```
+
+---
+
+## 11. 交接检查清单
+
+- [ ] Unity 打开的是 `COMP4122_GroupProject-main`，场景 `SampleScene`
+- [ ] `netstat` 有 8080；`claude mcp list` 显示 UnityMCP Connected
+- [ ] `git status` 干净，main 与 origin 同步（`f316208`）
+- [ ] `Tools > Flow > Run Self-Check` 通过
+- [ ] v0.2 Release 可下载，exe 能启动到路线地图
