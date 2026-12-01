@@ -8,11 +8,13 @@ using UnityEngine.SceneManagement;
 namespace COMP4122.Flow.EditorTools
 {
     /// <summary>
-    /// Editor-only: adds B's run flow to the open scene. Idempotent. A's
+    /// Editor-only: adds the run flow and UI prefabs to the open scene. Idempotent. A's
     /// "Build Prototype Scene" only rebuilds Player/Systems/Hud, so these roots survive it.
     /// </summary>
     public static class FlowSceneSetup
     {
+        private const string MainMenuPrefabPath = "Assets/Prefabs/UI/MainMenu.prefab";
+        private const string RouteMapPrefabPath = "Assets/Prefabs/UI/RouteMap.prefab";
         private const string ShopPrefabPath = "Assets/Prefabs/UI/Shop.prefab";
         private const string EvolutionPrefabPath = "Assets/Prefabs/UI/Evolution.prefab";
 
@@ -22,20 +24,24 @@ namespace COMP4122.Flow.EditorTools
             Scene scene = SceneManager.GetActiveScene();
 
             DestroyRoot(scene, "RunFlow");
+            DestroyRoot(scene, "MainMenu");
+            DestroyRoot(scene, "RouteMap");
             DestroyRoot(scene, "Shop");
             DestroyRoot(scene, "Evolution");
 
+            InstantiateUi(scene, MainMenuPrefabPath, "MainMenu");
+            InstantiateUi(scene, RouteMapPrefabPath, "RouteMap");
             InstantiateUi(scene, ShopPrefabPath, "Shop");
             InstantiateUi(scene, EvolutionPrefabPath, "Evolution");
 
             KeepSingleEventSystem(scene);
 
-            GameObject flow = new GameObject("RunFlow", typeof(RunFlowController), typeof(TempRouteMapGui));
+            GameObject flow = new GameObject("RunFlow", typeof(RunFlowController));
             SceneManager.MoveGameObjectToScene(flow, scene);
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
-            Debug.Log($"[Flow] Run flow added to {scene.path}: RunFlow, Shop, Evolution.");
+            Debug.Log($"[Flow] Run flow added to {scene.path}: MainMenu, RouteMap, RunFlow, Shop, Evolution.");
         }
 
         private static void InstantiateUi(Scene scene, string path, string name)

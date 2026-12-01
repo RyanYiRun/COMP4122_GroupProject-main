@@ -10,6 +10,8 @@ namespace COMP4122.UI
         [SerializeField] private CanvasGroup panel;
         [SerializeField] private ShopOfferCardView[] offerCards;
         [SerializeField] private Button skipButton;
+        [SerializeField] private Button healingButton;
+        [SerializeField] private Button rerollButton;
 
         private IRunFlowUiEvents events;
         private IRunFlowUiCommands commands;
@@ -20,8 +22,10 @@ namespace COMP4122.UI
         {
             setupValid = panel != null &&
                          offerCards != null &&
-                         offerCards.Length == 3 &&
-                         skipButton != null;
+                         offerCards.Length == 4 &&
+                         skipButton != null &&
+                         healingButton != null &&
+                         rerollButton != null;
 
             if (setupValid)
             {
@@ -37,9 +41,10 @@ namespace COMP4122.UI
 
             if (!setupValid)
             {
-                Debug.LogError("ShopPanelPresenter requires a CanvasGroup, exactly three offer cards, and a skip button.", this);
+                Debug.LogError("ShopPanelPresenter requires a CanvasGroup, exactly four offer cards, a skip button, and display-only healing and reroll buttons.", this);
             }
 
+            DisableUnsupportedActions();
             SetVisible(false);
         }
 
@@ -59,6 +64,8 @@ namespace COMP4122.UI
 
         private void OnEnable()
         {
+            DisableUnsupportedActions();
+
             if (skipButton != null)
             {
                 skipButton.onClick.AddListener(HandleSkipClicked);
@@ -138,6 +145,7 @@ namespace COMP4122.UI
             }
 
             skipButton.interactable = true;
+            DisableUnsupportedActions();
             SetVisible(true);
         }
 
@@ -203,6 +211,19 @@ namespace COMP4122.UI
             }
 
             commands.RequestPurchase(offerId);
+        }
+
+        private void DisableUnsupportedActions()
+        {
+            if (healingButton != null)
+            {
+                healingButton.interactable = false;
+            }
+
+            if (rerollButton != null)
+            {
+                rerollButton.interactable = false;
+            }
         }
 
         private void SetVisible(bool visible)

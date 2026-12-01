@@ -12,14 +12,22 @@ namespace COMP4122.UI
         [SerializeField] private TMP_Text coinsText;
         [SerializeField] private TMP_Text waveText;
 
+        private Canvas hudCanvas;
+        private GameObject timerPanel;
         private IRunHudEventSource eventSource;
         private bool subscribed;
 
         private void Awake()
         {
-            if (healthSlider == null || healthText == null || coinsText == null || waveText == null)
+            hudCanvas = GetComponent<Canvas>();
+            timerPanel = waveText != null && waveText.transform.parent != null
+                ? waveText.transform.parent.gameObject
+                : null;
+
+            if (hudCanvas == null || timerPanel == null ||
+                healthSlider == null || healthText == null || coinsText == null || waveText == null)
             {
-                Debug.LogError("HudPresenter requires a health slider and health, coins, and wave text references.", this);
+                Debug.LogError("HudPresenter requires a Canvas, timer panel, health slider, and health, coins, and timer text references.", this);
             }
         }
 
@@ -76,18 +84,22 @@ namespace COMP4122.UI
                 return;
             }
 
-            if (healthSlider == null || healthText == null || coinsText == null || waveText == null)
+            if (hudCanvas == null || timerPanel == null ||
+                healthSlider == null || healthText == null || coinsText == null || waveText == null)
             {
                 Debug.LogError("HudPresenter has missing UI references and cannot display the HUD snapshot.", this);
                 return;
             }
 
+            hudCanvas.enabled = snapshot.ShowRunHud;
+            timerPanel.SetActive(snapshot.ShowCombatTimer);
             healthSlider.minValue = 0f;
             healthSlider.maxValue = snapshot.MaximumHealth;
             healthSlider.value = snapshot.CurrentHealth;
             healthText.text = $"HP: {snapshot.CurrentHealth:0.#} / {snapshot.MaximumHealth:0.#}";
-            coinsText.text = $"Coins: {snapshot.Coins}";
-            waveText.text = $"Wave: {snapshot.CurrentWave} / {snapshot.TotalWaves}";
+            coinsText.text = snapshot.Coins.ToString();
+            int totalSeconds = Mathf.Max(0, Mathf.CeilToInt(snapshot.RemainingTimeSeconds));
+            waveText.text = totalSeconds.ToString();
         }
     }
 }

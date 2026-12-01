@@ -90,7 +90,7 @@ namespace COMP4122.Flow
             GUI.Label(new Rect(box.x + 20f, box.y + 35f, box.width - 40f, 110f),
                 $"{summary.Message}\nNodes cleared: {summary.NodesCleared}", centered);
 
-            if (GUI.Button(new Rect(box.x + 135f, box.y + 165f, 150f, 40f), "New Run"))
+            if (GUI.Button(new Rect(box.x + 135f, box.y + 165f, 150f, 40f), "Back To Menu"))
             {
                 flow.StartNewRun();
             }

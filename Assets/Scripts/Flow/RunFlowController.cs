@@ -111,7 +111,6 @@ namespace COMP4122.Flow
             BindPresenters();
             waveDirector.WaveEnded += HandleWaveEnded;
             health.Died += HandlePlayerDied;
-            BeginRun();
         }
 
         private void OnDestroy()
@@ -189,6 +188,24 @@ namespace COMP4122.Flow
             nodesCleared = 0;
             Act = 1;
             StartAct();
+        }
+
+        public bool BeginRunFromMenu()
+        {
+            if (!isActiveAndEnabled)
+            {
+                Debug.LogError("RunFlowController is disabled and cannot start a run.", this);
+                return false;
+            }
+
+            if (State != RunState.Starting)
+            {
+                Debug.LogWarning($"A new run cannot start from state {State}.", this);
+                return false;
+            }
+
+            BeginRun();
+            return State == RunState.Map;
         }
 
         private void StartAct()

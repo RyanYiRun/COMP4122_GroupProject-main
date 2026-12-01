@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace COMP4122.UI.Contracts
 {
@@ -12,17 +13,24 @@ namespace COMP4122.UI.Contracts
         public float CurrentHealth { get; }
         public float MaximumHealth { get; }
         public int Coins { get; }
-        // Wave numbering is one-based.
-        public int CurrentWave { get; }
-        public int TotalWaves { get; }
+        public float RemainingTimeSeconds { get; }
+        public bool ShowRunHud { get; }
+        public bool ShowCombatTimer { get; }
 
-        public HudSnapshot(float currentHealth, float maximumHealth, int coins, int currentWave, int totalWaves)
+        public HudSnapshot(
+            float currentHealth,
+            float maximumHealth,
+            int coins,
+            float remainingTimeSeconds,
+            bool showRunHud,
+            bool showCombatTimer)
         {
             CurrentHealth = currentHealth;
             MaximumHealth = maximumHealth;
             Coins = coins;
-            CurrentWave = currentWave;
-            TotalWaves = totalWaves;
+            RemainingTimeSeconds = remainingTimeSeconds;
+            ShowRunHud = showRunHud;
+            ShowCombatTimer = showCombatTimer;
         }
     }
 
@@ -35,13 +43,15 @@ namespace COMP4122.UI.Contracts
         public string Title { get; }
         public string Description { get; }
         public int Price { get; }
+        public Sprite Icon { get; }
 
-        public ShopOfferViewData(string id, string title, string description, int price)
+        public ShopOfferViewData(string id, string title, string description, int price, Sprite icon = null)
         {
             Id = id;
             Title = title;
             Description = description;
             Price = price;
+            Icon = icon;
         }
     }
 
@@ -90,8 +100,8 @@ namespace COMP4122.UI.Contracts
     }
 
     /// <summary>
-    /// B publishes three offers per shop and two choices per evolution selection.
-    /// A purchase result is published once per request; close events follow accepted
+    /// B publishes four offers per shop and two choices per evolution selection.
+    /// A purchase result is published once per request. Close events follow accepted
     /// shop skips/completion or a committed evolution choice.
     /// </summary>
     public interface IRunFlowUiEvents
@@ -113,4 +123,5 @@ namespace COMP4122.UI.Contracts
         void RequestShopSkip();
         void ChooseEvolution(string optionId);
     }
+
 }

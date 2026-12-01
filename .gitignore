@@ -34,3 +34,6 @@ Desktop.ini
 # Local captures
 Screenshots/
 Assets/Screenshots/
+
+# Unused local assets
+Assets/UnusedAssets/**

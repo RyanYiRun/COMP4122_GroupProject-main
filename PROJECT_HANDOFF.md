@@ -221,7 +221,7 @@ $p = Start-Process -FilePath $unity -ArgumentList $argline -PassThru -Wait
 
 | 优先级 | 事项 | 负责人 |
 |---|---|---|
-| 高 | 商店刷新权重/保底：现在 10 抽 3 纯随机，满血还刷纯回血；改为加权（伤害/攻速/生命/减伤高）、每店至少 1 个进攻属性、满血过滤纯回血、价格与单波金币匹配 | B |
+| 高 | 商店刷新权重/保底：现在每店 4 件纯随机，满血还刷纯回血；改为加权（伤害/攻速/生命/减伤高）、每店至少 1 个进攻属性、满血过滤纯回血、价格与单波金币匹配。治疗/重抽按钮仅展示，尚未接入经济逻辑 | B |
 | 高 | 修 UI prefab：所有 Button 的 Raycast Target 打开；删除 Hud/Shop/Evolution 里各自的 EventSystem，场景只留一个 | C |
 | 高 | 地图 UI：替换 B 的 `TempRouteMapGui`，用 `IRunMapEvents/IRunMapCommands`（`MapViewData/MapNodeViewData`） | C |
 | 中 | 角色/敌人/道具图替换（统一色板）+ 3–5 个音效（受击/击杀/拾取/按钮） | C |

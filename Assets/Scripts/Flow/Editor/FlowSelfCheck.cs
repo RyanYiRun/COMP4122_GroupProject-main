@@ -96,7 +96,7 @@ namespace COMP4122.Flow.EditorTools
         {
             ShopEconomy shop = new ShopEconomy();
             shop.Roll(1, new List<string>(), new System.Random(7));
-            Expect(shop.Stock.Count == ShopEconomy.OffersPerShop, "shop must offer three items");
+            Expect(shop.Stock.Count == 4, "shop must offer four items");
 
             HashSet<string> ids = new HashSet<string>();
             foreach (ShopItemDef item in shop.Stock)
