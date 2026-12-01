@@ -5,16 +5,19 @@ using UnityEngine;
 namespace COMP4122.Combat
 {
     /// <summary>
-    /// Runs the timed combat phase: each level is a sequence of waves of a fixed
-    /// duration. Enemies are taken from a pool and dropped coins are pooled too, so
-    /// nothing is instantiated or destroyed during play.
+    /// Runs the timed combat phase. A node is one wave, and the wave gets longer the
+    /// further its row sits in the act (first row 30 s, +15 s per row), so early fights
+    /// stay short and the act builds up. Enemies are taken from a pool and dropped coins
+    /// are pooled too, so nothing is instantiated or destroyed during play.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class WaveDirector : MonoBehaviour
     {
         [Header("Run structure")]
         [SerializeField, Min(1)] private int totalWaves = 3;
-        [SerializeField, Min(5f)] private float waveDuration = 60f;
+        [SerializeField, Min(5f)] private float firstWaveDuration = 30f;
+        [SerializeField, Min(0f)] private float waveDurationGrowth = 15f;
+        [SerializeField, Min(5f)] private float maxWaveDuration = 120f;
         [SerializeField, Min(0f)] private float restBetweenWaves = 4f;
 
         [Header("Enemies")]
@@ -205,6 +208,15 @@ namespace COMP4122.Combat
             return Mathf.Max(0.05f, interval);
         }
 
+        /// <summary>
+        /// Row n runs firstWaveDuration + (n - 1) * growth, capped so a long act never
+        /// stalls on one fight.
+        /// </summary>
+        private float DurationForWave(int wave)
+        {
+            return Mathf.Min(maxWaveDuration, firstWaveDuration + ((wave - 1) * waveDurationGrowth));
+        }
+
         private void BeginWave(int wave)
         {
             BeginWave(wave, wave);
@@ -215,7 +227,7 @@ namespace COMP4122.Combat
             CurrentWave = Mathf.Clamp(wave, 1, totalWaves);
             difficultyTier = tier;
             waveActive = true;
-            waveTimer = waveDuration;
+            waveTimer = DurationForWave(CurrentWave);
             spawnTimer = 0f;
             WaveChanged?.Invoke(CurrentWave, totalWaves);
         }

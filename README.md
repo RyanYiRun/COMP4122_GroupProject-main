@@ -13,7 +13,8 @@ Controls: **WASD** to move. Weapons fire automatically at the nearest enemy.
 
 ## What is playable now (combat vertical slice)
 
-- 60 s per combat node, driven by B's run flow; enemies spawn from the screen edges.
+- One timed fight per node: 30 s on the first row of an act, then +15 s per row
+  (capped at 120 s), driven by B's run flow; enemies spawn from the screen edges.
 - Player: 100 HP, 0.5 s invulnerability after a hit, clamped to a 19.2 × 10.8 playfield.
 - Three enemy types: **Grunt** (red, tanky), **Runner** (orange, fast and fragile),
   **Brute** (purple, slow and heavy, from wave 2).
@@ -45,7 +46,8 @@ Menu: **Tools > Combat > Build Prototype Scene**. It never ships in a build.
 - `Enemy` / `EnemyStats` — pooled chase AI, contact damage, knockback, hit flash.
 - `EnemySeparation` — allocation-free soft collision (enemy-enemy and enemy-player).
 - `AutoWeapon` / `Projectile` — nearest-target auto attack with a fixed-size projectile pool.
-- `WaveDirector` — 3 × 60 s waves, weighted enemy table, coin drops, pools.
+- `WaveDirector` — one timed wave per node, longer the further the row sits in the act,
+  weighted enemy table, coin drops, pools.
 - `Coin` / `CoinWallet` — pooled drops, magnet pickup, run currency.
 - `RunHudSource` / `HudBinder` — aggregate game state into `HudSnapshot` and bind C's HUD.
 - `RunDeathHandler` — freezes the run on death.
@@ -55,7 +57,7 @@ Menu: **Tools > Combat > Build Prototype Scene**. It never ships in a build.
 
 The scene's `RunFlow` object drives the whole run:
 map → node → shop after every fight → map … → boss → evolution → next act.
-3 acts × 6 rows + boss, about 1 minute per fight.
+3 acts × 6 rows + boss; a fight is 30 s on row 1 and grows to about 1.5 min on row 6.
 
 - `RunFlowController`: state machine. Implements C's `IRunFlowUiEvents`/`IRunFlowUiCommands`
   (shop, evolution) and B's `IRunMapEvents`/`IRunMapCommands` (`RunMapContracts.cs`).

@@ -299,7 +299,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   totalWaves: 3
-  waveDuration: 60
+  firstWaveDuration: 30
+  waveDurationGrowth: 15
+  maxWaveDuration: 120
   restBetweenWaves: 4
   enemyPrefab: {fileID: 4813525876168691234, guid: 9c5664c715adac54bb165f06ef0adc5f, type: 3}
   enemyPrewarm: 240
