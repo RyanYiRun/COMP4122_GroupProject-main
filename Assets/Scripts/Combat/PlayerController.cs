@@ -79,6 +79,12 @@ namespace COMP4122.Combat
             {
                 gameObject.AddComponent<OrbitalBlades>();
             }
+
+            // Third weapon: the shockwave ring, unlocked at act 3.
+            if (!TryGetComponent(out ShockwaveWeapon _))
+            {
+                gameObject.AddComponent<ShockwaveWeapon>();
+            }
         }
 
         private void Update()
