@@ -32,7 +32,7 @@ namespace COMP4122.Combat
         // Set any other entry back to 0.3-1.0 to bring that effect back.
         private static readonly float[] Gain =
         {
-            0.20f, // Shoot
+            0.45f, // Shoot
             0f,    // Hit
             0f,    // EnemyDie
             0f,    // PlayerHurt
@@ -47,7 +47,6 @@ namespace COMP4122.Combat
         private AudioSource[] sources;
         private AudioSource musicSource;
         private AudioClip[] clips;
-        private AudioClip[] shootClips;
         private int nextSource;
 
         /// <summary>Creates the one audio host object; safe to call from any Awake.</summary>
@@ -78,13 +77,7 @@ namespace COMP4122.Combat
         private void Initialize()
         {
             clips = new AudioClip[8];
-            // The wand rotates through a few soft pops so a 0.4 s fire rate never grates.
-            shootClips = new[]
-            {
-                Resources.Load<AudioClip>("Audio/sfx_shoot_1"),
-                Resources.Load<AudioClip>("Audio/sfx_shoot_2"),
-                Resources.Load<AudioClip>("Audio/sfx_shoot_3")
-            };
+            clips[(int)Sfx.Shoot] = Resources.Load<AudioClip>("Audio/sfx_shoot");
             clips[(int)Sfx.Hit] = Resources.Load<AudioClip>("Audio/sfx_hit");
             clips[(int)Sfx.EnemyDie] = Resources.Load<AudioClip>("Audio/sfx_enemy_die");
             clips[(int)Sfx.PlayerHurt] = Resources.Load<AudioClip>("Audio/sfx_player_hurt");
@@ -123,11 +116,6 @@ namespace COMP4122.Combat
         private void PlayInternal(int index)
         {
             AudioClip clip = clips[index];
-            if (index == (int)Sfx.Shoot && shootClips != null && shootClips.Length > 0)
-            {
-                clip = shootClips[Random.Range(0, shootClips.Length)];
-            }
-
             if (clip == null)
             {
                 return;
@@ -147,6 +135,8 @@ namespace COMP4122.Combat
 
             AudioSource source = sources[nextSource];
             nextSource = (nextSource + 1) % sources.Length;
+            // A bubble pop is 30 ms long; a small pitch drift keeps a fast fire rate alive.
+            source.pitch = index == (int)Sfx.Shoot ? Random.Range(0.94f, 1.06f) : 1f;
             source.PlayOneShot(clip, Gain[index]);
         }
 
