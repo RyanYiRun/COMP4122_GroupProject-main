@@ -15,7 +15,11 @@ namespace COMP4122.Flow
 
         public static float Volume => PlayerPrefs.GetFloat(VolumeKey, 1f);
 
-        public static bool Fullscreen => PlayerPrefs.GetInt(FullscreenKey, Screen.fullScreen ? 1 : 0) == 1;
+        // Screen.fullScreen is false for windowed-fullscreen on Windows, so the checkbox used
+        // to read "off" in a build that was already fullscreen. The mode is the honest source.
+        public static bool Fullscreen => PlayerPrefs.GetInt(
+            FullscreenKey,
+            Screen.fullScreenMode != FullScreenMode.Windowed ? 1 : 0) == 1;
 
         /// <summary>Saved resolution, or the current screen size when none is saved.</summary>
         public static Vector2Int Resolution => new Vector2Int(
@@ -45,6 +49,8 @@ namespace COMP4122.Flow
             // mode the engine is already in, which may be the small one we are trying to leave.
             Vector2Int native = NativeDisplaySize();
             Screen.SetResolution(native.x, native.y, FullScreenMode.FullScreenWindow);
+            PlayerPrefs.SetInt(FullscreenKey, 1);
+            PlayerPrefs.Save();
         }
 
         private static Vector2Int NativeDisplaySize()
