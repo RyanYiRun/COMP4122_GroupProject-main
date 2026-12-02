@@ -66,6 +66,7 @@ namespace COMP4122.Combat
                 return;
             }
 
+            GameAudio.Play(GameAudio.Sfx.PlayerHurt);
             invulnerableUntil = Time.time + invulnerabilityDuration;
             CurrentHealth = Mathf.Max(0f, CurrentHealth - (amount * Mathf.Max(0f, DamageTakenMultiplier)));
             HealthChanged?.Invoke(CurrentHealth, maximumHealth);

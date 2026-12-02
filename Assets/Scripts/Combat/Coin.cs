@@ -52,6 +52,7 @@ namespace COMP4122.Combat
             }
 
             wallet?.Add(value);
+            GameAudio.Play(GameAudio.Sfx.Coin);
             activeCoin = false;
             releaseToPool?.Invoke(this);
         }
@@ -78,6 +79,7 @@ namespace COMP4122.Combat
             if (sqr <= pickupRange * pickupRange)
             {
                 wallet?.Add(value);
+            GameAudio.Play(GameAudio.Sfx.Coin);
                 activeCoin = false;
                 releaseToPool?.Invoke(this);
                 return;

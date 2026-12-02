@@ -78,6 +78,7 @@ namespace COMP4122.UI
 
         private void HandleStartGameClicked()
         {
+            COMP4122.Combat.GameAudio.Play(COMP4122.Combat.GameAudio.Sfx.Click);
             if (runFlow == null)
             {
                 Debug.LogError("MainMenuPresenter has no RunFlowController.", this);

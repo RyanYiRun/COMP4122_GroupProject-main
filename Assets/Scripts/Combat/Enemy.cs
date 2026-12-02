@@ -535,6 +535,8 @@ namespace COMP4122.Combat
                 return;
             }
 
+            GameAudio.Play(GameAudio.Sfx.Hit);
+
             currentHealth -= amount;
             UpdateBossHealthBar();
 
@@ -570,6 +572,7 @@ namespace COMP4122.Combat
             }
 
             dead = true;
+            GameAudio.Play(GameAudio.Sfx.EnemyDie);
             ActiveEnemies.Remove(this);
 
             Action<Enemy> handler = Died;

@@ -109,6 +109,7 @@ namespace COMP4122.Flow
 
         private void Awake()
         {
+            GameAudio.EnsureExists();
             waveDirector = FindObjectOfType<WaveDirector>();
             wallet = FindObjectOfType<CoinWallet>();
             health = FindObjectOfType<PlayerHealth>();
@@ -312,6 +313,7 @@ namespace COMP4122.Flow
                 return;
             }
 
+            GameAudio.Play(GameAudio.Sfx.Click);
             MapNode node = int.TryParse(nodeId, out int id) ? map.Get(id) : null;
             if (node == null || !IsSelectable(node))
             {

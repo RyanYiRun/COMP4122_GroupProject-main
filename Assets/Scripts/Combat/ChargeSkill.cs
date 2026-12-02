@@ -180,6 +180,7 @@ namespace COMP4122.Combat
             timer = 0f;
             enemy.ChasePaused = true;
             direction = ((Vector2)player.position - (Vector2)transform.position).normalized;
+            GameAudio.Play(GameAudio.Sfx.Charge);
             transform.localScale = new Vector3(restScale * 1.12f, restScale * 0.88f, 1f);
 
             // The pill bug curls into a ball while it winds up.

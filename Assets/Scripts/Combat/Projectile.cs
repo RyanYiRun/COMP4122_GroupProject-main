@@ -56,6 +56,7 @@ namespace COMP4122.Combat
         /// <summary>With <paramref name="target"/> set, the shot passes through every other enemy.</summary>
         public void Fire(Vector2 origin, Vector2 direction, float speed, float projectileDamage, float knockbackImpulse, float lifetime, Enemy target = null)
         {
+            GameAudio.Play(GameAudio.Sfx.Shoot);
             onlyTarget = target;
             cachedTransform.position = origin;
             // Point the bolt along its travel so the stretched sprite reads as a shot.

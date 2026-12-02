@@ -210,6 +210,7 @@ namespace COMP4122.Combat
                         ringRadius = 0.4f;
                         ringHit = false;
                         ringRenderer.color = new Color(1f, 0.6f, 0.2f, 0.9f);
+                        GameAudio.Play(GameAudio.Sfx.Slam);
                         state = State.SlamRecover;
                         stateTimer = 0f;
                     }
@@ -289,6 +290,7 @@ namespace COMP4122.Combat
             stateTimer = 0f;
             enemy.ChasePaused = true;
             chargeDirection = ((Vector2)player.position - (Vector2)transform.position).normalized;
+            GameAudio.Play(GameAudio.Sfx.Charge);
             transform.localScale = new Vector3(restScale * 1.12f, restScale * 0.9f, 1f);
         }
 
