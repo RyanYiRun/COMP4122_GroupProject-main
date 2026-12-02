@@ -10,6 +10,7 @@ namespace COMP4122.Combat
     public sealed class ChargeSkill : MonoBehaviour
     {
         private const float Interval = 1.5f;
+        private const float CooldownJitter = 0.2f;
         private const float Windup = 0.8f;
         private const float DashDuration = 0.45f;
         private const float DashSpeed = 16f;
@@ -48,7 +49,7 @@ namespace COMP4122.Combat
 
             state = State.Ready;
             timer = 0f;
-            cooldown = Interval;
+            cooldown = NextCooldown();
             if (body != null)
             {
                 body.color = Color.white;
@@ -158,11 +159,18 @@ namespace COMP4122.Combat
                     {
                         state = State.Ready;
                         timer = 0f;
-                        cooldown = Interval;
+                        cooldown = NextCooldown();
                         enemy.ChasePaused = false;
                     }
                     break;
             }
+        }
+
+        // A little jitter desynchronises a group of elites, so three of them rarely lunge at
+        // the same instant and the pressure keeps coming instead of arriving in one burst.
+        private static float NextCooldown()
+        {
+            return Interval + Random.Range(0f, CooldownJitter);
         }
 
         private void StartWindup()
