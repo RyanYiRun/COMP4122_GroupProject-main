@@ -27,6 +27,9 @@ namespace COMP4122.Combat
 
         private const int SourceCount = 8;
         private const float SfxVolume = 0.55f;
+
+        // Per-effect gain: shots and coins fire often, so they sit well under the rest.
+        private static readonly float[] Gain = { 0.40f, 0.45f, 0.60f, 0.85f, 0.40f, 0.45f, 1.00f, 0.70f };
         private const float MusicVolume = 0.22f;
 
         private readonly float[] nextAllowed = new float[8];
@@ -83,7 +86,7 @@ namespace COMP4122.Combat
                 AudioSource source = gameObject.AddComponent<AudioSource>();
                 source.playOnAwake = false;
                 source.spatialBlend = 0f;
-                source.volume = SfxVolume;
+                source.volume = 1f;
                 sources[i] = source;
             }
 
@@ -121,7 +124,7 @@ namespace COMP4122.Combat
 
             AudioSource source = sources[nextSource];
             nextSource = (nextSource + 1) % sources.Length;
-            source.PlayOneShot(clip, SfxVolume);
+            source.PlayOneShot(clip, Gain[index]);
         }
 
         private readonly float[] lastPlayed = new float[8];
