@@ -130,7 +130,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   range: 9
-  fireInterval: 0.45
+  fireInterval: 0.4
   projectilePrefab: {fileID: 3412501572256078399, guid: fa9ebfe2338d393439ececff94d30a81, type: 3}
   projectileSpeed: 15
   damage: 2

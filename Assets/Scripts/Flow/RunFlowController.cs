@@ -36,6 +36,7 @@ namespace COMP4122.Flow
 
         [Header("Difficulty")]
         [SerializeField, Min(0.1f), Tooltip("Enemy health multiplier in act 1. 0.5 lets the starting wand kill grunts in one bolt.")]
+        [SerializeField, Min(0)] private int eliteBounty = 80;
         private float enemyHealthScaleAct1 = 0.5f;
 
         [SerializeField, Min(0f), Tooltip("Added to the enemy health multiplier for each act after the first.")]
@@ -352,6 +353,9 @@ namespace COMP4122.Flow
 
             if (node.Type == NodeType.Elite)
             {
+                // Elite nodes pay their bounty up front, so taking the risky node is worth it.
+                wallet.Add(eliteBounty);
+                AppendMessage($"Elite bounty: +{eliteBounty} gold.");
                 for (int i = 0; i < 3; i++)
                 {
                     waveDirector.SpawnExtra(EliteStats());
