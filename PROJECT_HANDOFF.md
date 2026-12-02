@@ -329,3 +329,49 @@ Play 模式会断 MCP，验证尽量短或看 Editor.log/Player.log。
 - 只有一个复用的环形物体，每轮脉冲清空命中去重表，运行时不产生任何 Instantiate/Destroy；
 - 第 3 幕解锁（`RunFlowController.StartAct` 里 `Act >= 3`），第 1、2 幕的数值不受影响；
 - 环形贴图同样程序生成（PPU 64 → 1 单位直径），批测 5 项全过；实机截图确认橙色环渲染正常。
+
+> 注意：环绕刀刃和冲击波已经在第 13 节里**取消自动挂载**（A 反馈"第二层第三层不要自动给的武器"），两个类文件仍保留，以后可以接到商店或进化上。
+
+---
+
+## 13. 2026-12-02 白天改动（A，main `2df68d8`）
+
+**数值：按"打几发"重排**（这是本轮最重要的一条，群里调数值请以这里为准）
+- 魔杖：伤害 2、间隔 **0.4s**（`AutoWeapon.fireInterval`，prefab 与代码默认值同改）、射程不变；
+- 普通怪 grunt 4 血 → 第一幕第 1 波 **1 发**、第 2–4 波 **2 发**、第 5 波起 **3 发**；
+- runner 1.9 血 → 前 4 波 **1 发**、第 5 波起 **2 发**；
+- 敌人血量 = 原型血量 × 幕系数（第一幕 0.5）× 波次系数（1 + 0.33×(波-1)），所以上面的发数只在第一幕成立，后面幕会更肉；
+- 刷怪：基础间隔 1.8s，一次按种类成群出（普通 2 / runner 3 / 精英 1），并随波次从 1 只涨到该上限；
+- 波次时长 30 / +10 / 封顶 60（`firstWaveDuration`、`waveDurationGrowth`、`maxWaveDuration`）；
+- 商店去掉了唯一的回血道具，价格改成按价值排序（Heart Charm +20 上限 70、Iron Skin 60、Twin Rune 90 等），扇形散布 12° → 7°。
+
+**Boss 技能**（`Assets/Scripts/Combat/BossController.cs`）
+- 跳砸：地面先出脉动的红色圆盘预警 0.7s，Boss 跳向落点，落地冲击环半径 2.6 扩散，经过玩家扣 10；
+- 冲锋：压扁 + 红闪前摇，高速冲撞，命中 12；
+- 由于场地小，最终改成**固定交替**使用，不再按距离挑；
+- 冲锋路上会把普通小怪推开，且 `EnemySeparation` 跳过 Boss（Boss 位移优先级最高）；
+- 技能中途死亡时红圈/冲击环由 `Enemy.OnDisable` 收起（之前会留在场上）。
+
+**精英：西瓜虫**（`ChargeSkill.cs` + `pillbug_*.png`）
+- 造型用外部 AI 生成的 4 姿势图，处理流程：抠掉画上去的棋盘格背景 → 去 JPEG 噪点 → 每帧缩进 24×24（左右居中、脚底对齐）→ 外圈补 1px 白色贴纸边 → 调色板量化到 6 色；导入 24 PPU / Point；
+- 走路：2 帧循环 + `CharacterBob` 挤压（`EnemyStats.walkBounce = 0.18`，普通怪 0.09）；
+- 冲锋：首次 0.5s 起手，冷却 1.5s + 随机 0~0.8s；蓄力 0.8s 内走完 4 个姿势（走 A → 走 B → 半蜷 → 全蜷），冲撞 16 单位/秒 × 0.45s = **7.2 单位**，命中 10；
+- 精英关三只分别从**四个角里的三个**生成（每次随机空一个角），给 **80 金币**开局赏金。
+
+**地图保底**（`NodeMap.NormalizeTypes`）
+- 每幕至少 1 个精英、至少 1 个事件；精英最多 2 个/幕、最多 1 个/行；
+- 用 2000 次随机生成验证：0 张缺精英、0 张缺事件。
+
+**场景清理**
+- 删掉了场景里 64 个被 Play 会话存进去的 `Projectile(Clone)`（会跟着场景加载、也会打进包）。删完核对：Tilemap 瓦片数 240 未变、对象数 87→22 正好等于删除量。
+
+**验证方式更新**：不用再反复开关 Unity。直接用 Unity 自带的 Roslyn 离线编译 `Assets/Scripts` 就能查语法错误：
+
+```powershell
+dotnet "D:\Unity\Editor\2022.3.62f3c1\Editor\Data\DotNetSdkRoslyn\csc.dll" `
+  -nologo -nostdlib -target:library -unsafe -out:$env:TEMP\check.dll `
+  -r:"<Unity 安装>\Editor\Data\MonoBleedingEdge\lib\mono\4.7.1-api\mscorlib.dll" ... `
+  (Get-ChildItem Assets\Scripts -Recurse -Filter *.cs | ? { $_.FullName -notmatch "\\Editor\\" })
+```
+
+`NodeMap.cs` 这类纯逻辑文件还可以单独编成 exe 跑批量验证（见第 13 节地图保底）。
