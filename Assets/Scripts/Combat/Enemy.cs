@@ -139,6 +139,13 @@ namespace COMP4122.Combat
         /// <summary>True while this instance runs the boss stats; the boss keeps a rest pose.</summary>
         public bool IsBoss => isBoss;
 
+        /// <summary>Set by <see cref="BossController"/> while a skill runs, so the boss does not chase.</summary>
+        public bool ChasePaused { get; set; }
+
+        public Transform ChaseTarget => target;
+
+        public PlayerHealth PlayerTarget => playerHealth;
+
         public float BodyRadius => activeStats != null ? activeStats.bodyRadius : bodyRadius;
 
         private void Awake()
@@ -206,8 +213,6 @@ namespace COMP4122.Combat
             dead = false;
             spawned = true;
             isBoss = activeStats.id == "boss";
-            // A per-type sprite replaces the shared walk cycle; the three frames in that cycle
-            // are three different creatures, which made every enemy look like a squirming grub.
             // Per-type walk frames replace the shared Animator cycle so each archetype keeps
             // its own creature while still animating.
             useFrameCycle = !isBoss && activeStats.walkFrames != null && activeStats.walkFrames.Length > 0;
@@ -220,6 +225,18 @@ namespace COMP4122.Combat
 
             float scale = activeStats.visualScale;
             cachedTransform.localScale = new Vector3(scale, scale, 1f);
+
+            // The boss runs its own skill AI: charge up close, telegraphed jump slam far away.
+            if (!TryGetComponent(out BossController bossBrain))
+            {
+                bossBrain = gameObject.AddComponent<BossController>();
+            }
+
+            bossBrain.enabled = isBoss;
+            if (isBoss)
+            {
+                bossBrain.Begin(this);
+            }
 
             if (cachedAnimator != null)
             {
@@ -286,6 +303,12 @@ namespace COMP4122.Combat
 
             spawned = false;
             dead = true;
+            if (TryGetComponent(out BossController bossBrain))
+            {
+                bossBrain.Stop();
+                bossBrain.enabled = false;
+            }
+
             isBoss = false;
             useFrameCycle = false;
             target = null;
@@ -312,7 +335,7 @@ namespace COMP4122.Combat
             position = cachedTransform.position;
             Vector2 frameStartPosition = position;
 
-            if (target != null)
+            if (target != null && !ChasePaused)
             {
                 Vector2 toTarget = (Vector2)target.position - position;
                 float contactRange = activeStats.contactRange;
