@@ -53,6 +53,12 @@ namespace COMP4122.Combat
         [Tooltip("Pose shown while a charge winds up (elite pill bug curls into a ball).")]
         public Sprite telegraphSprite;
 
+        [Tooltip("Sequence played while a charge winds up, stepped evenly across the wind-up.")]
+        public Sprite[] telegraphFrames;
+
+        [Tooltip("Squash and stretch while walking; 0.09 is the default, heavies read better higher.")]
+        [Range(0f, 0.3f)] public float walkBounce = 0.09f;
+
         [Tooltip("Ranged elites walk the player down while shooting instead of only touching.")]
         public bool ranged;
 
@@ -269,6 +275,12 @@ namespace COMP4122.Combat
             if (activeStats.charges)
             {
                 charge.Begin(this);
+            }
+
+            // Heavier creatures get a stronger walk wobble.
+            if (TryGetComponent(out CharacterBob bob))
+            {
+                bob.MoveBounce = activeStats.walkBounce;
             }
 
             if (cachedAnimator != null)

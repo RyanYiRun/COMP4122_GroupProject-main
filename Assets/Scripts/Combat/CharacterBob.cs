@@ -35,6 +35,13 @@ namespace COMP4122.Combat
         private float movePhase;
         private float moving; // 0 idle .. 1 moving, smoothed so the switch is not a pop
 
+        /// <summary>How much the body squashes while walking; bigger reads as a heavier creature.</summary>
+        public float MoveBounce
+        {
+            get => moveBounce;
+            set => moveBounce = Mathf.Clamp01(value);
+        }
+
         /// <summary>Binds the enemy whose visual scale sets the rest pose.</summary>
         public void Bind(Enemy enemy)
         {

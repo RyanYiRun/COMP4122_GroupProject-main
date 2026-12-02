@@ -3652,7 +3652,11 @@ MonoBehaviour:
   eliteWalkFrames:
   - {fileID: 21300000, guid: 4d27bd3f77fe4fdb996c66a0c52e4ee7, type: 3}
   - {fileID: 21300000, guid: 363e6fe8ab2d4fffa2ac060e8f66ab16, type: 3}
-  eliteCurlSprite: {fileID: 21300000, guid: f41f5923fdb642cea20c6dcbe7e469dd, type: 3}
+  eliteTelegraphFrames:
+  - {fileID: 21300000, guid: 4d27bd3f77fe4fdb996c66a0c52e4ee7, type: 3}
+  - {fileID: 21300000, guid: 363e6fe8ab2d4fffa2ac060e8f66ab16, type: 3}
+  - {fileID: 21300000, guid: 07043ca7776b4480b6e819df43f0d853, type: 3}
+  - {fileID: 21300000, guid: f41f5923fdb642cea20c6dcbe7e469dd, type: 3}
 --- !u!4 &667318790
 Transform:
   m_ObjectHideFlags: 0

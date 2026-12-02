@@ -44,8 +44,8 @@ namespace COMP4122.Flow
         [SerializeField, Min(0)] private int eliteBounty = 80;
         [SerializeField, Tooltip("Walk frames used by elite nodes (pill bug).")]
         private Sprite[] eliteWalkFrames;
-        [SerializeField, Tooltip("Curled frame shown while the elite winds up its charge.")]
-        private Sprite eliteCurlSprite;
+        [SerializeField, Tooltip("Curl poses stepped through while the elite winds up its charge.")]
+        private Sprite[] eliteTelegraphFrames;
 
         [SerializeField, Range(0.1f, 1f), Tooltip("Multiplies all damage the player takes, before items and evolutions.")]
         private float playerDamageTakenScale = 0.7f;
@@ -453,9 +453,10 @@ namespace COMP4122.Flow
                 tint = Color.white,
                 walkFrames = frames,
                 frameSeconds = 0.12f,
+                walkBounce = 0.18f,
                 spawnCount = 1,
                 charges = true,
-                telegraphSprite = eliteCurlSprite
+                telegraphFrames = eliteTelegraphFrames
             };
         }
 

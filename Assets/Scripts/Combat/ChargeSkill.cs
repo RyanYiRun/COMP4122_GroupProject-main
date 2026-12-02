@@ -105,6 +105,19 @@ namespace COMP4122.Combat
                         body.color = Color.Lerp(Color.white, new Color(1f, 0.5f, 0.35f), Mathf.PingPong(timer * 8f, 1f));
                     }
 
+                    // Step through the curl poses so the ball forms smoothly instead of popping.
+                    Sprite[] sequence = enemy.Stats != null ? enemy.Stats.telegraphFrames : null;
+                    if (sequence != null && sequence.Length > 0)
+                    {
+                        float step = Windup / sequence.Length;
+                        int index = Mathf.Clamp(Mathf.FloorToInt(timer / step), 0, sequence.Length - 1);
+                        enemy.SpriteOverride = sequence[index];
+                    }
+                    else if (enemy.Stats != null && enemy.Stats.telegraphSprite != null)
+                    {
+                        enemy.SpriteOverride = enemy.Stats.telegraphSprite;
+                    }
+
                     if (timer >= Windup)
                     {
                         state = State.Dashing;
