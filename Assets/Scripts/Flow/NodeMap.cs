@@ -83,6 +83,8 @@ namespace COMP4122.Flow
                 }
             }
 
+            NormalizeTypes(grid, random);
+
             return map;
         }
 
@@ -155,6 +157,72 @@ namespace COMP4122.Flow
             }
 
             return NodeType.Event;
+        }
+
+        /// <summary>
+        /// Keeps the random rolls from producing a map with no elite or no event, and stops
+        /// elites from crowding the map: at most one per row, at most two per act.
+        /// </summary>
+        private static void NormalizeTypes(List<List<MapNode>> grid, Random random)
+        {
+            const int maxElitesPerMap = 2;
+            int elites = 0;
+            List<MapNode> eliteCandidates = new List<MapNode>();
+            List<MapNode> eventCandidates = new List<MapNode>();
+
+            for (int r = 0; r < grid.Count; r++)
+            {
+                int rowElites = 0;
+                foreach (MapNode node in grid[r])
+                {
+                    if (node.Type == NodeType.Elite)
+                    {
+                        rowElites++;
+                        elites++;
+                        if (rowElites > 1 || elites > maxElitesPerMap)
+                        {
+                            node.Type = NodeType.Battle;
+                            rowElites--;
+                            elites--;
+                        }
+                    }
+
+                    if (node.Type == NodeType.Event)
+                    {
+                        eventCandidates.Add(node);
+                    }
+
+                    if (node.Type == NodeType.Battle && r >= 2)
+                    {
+                        eliteCandidates.Add(node);
+                    }
+                }
+            }
+
+            if (elites == 0 && eliteCandidates.Count > 0)
+            {
+                eliteCandidates[random.Next(eliteCandidates.Count)].Type = NodeType.Elite;
+            }
+
+            if (eventCandidates.Count == 0)
+            {
+                List<MapNode> options = new List<MapNode>();
+                for (int r = 1; r < grid.Count; r++)
+                {
+                    foreach (MapNode node in grid[r])
+                    {
+                        if (node.Type == NodeType.Battle)
+                        {
+                            options.Add(node);
+                        }
+                    }
+                }
+
+                if (options.Count > 0)
+                {
+                    options[random.Next(options.Count)].Type = NodeType.Event;
+                }
+            }
         }
     }
 }
