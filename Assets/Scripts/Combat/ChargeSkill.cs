@@ -9,7 +9,7 @@ namespace COMP4122.Combat
     [DisallowMultipleComponent]
     public sealed class ChargeSkill : MonoBehaviour
     {
-        private const float Interval = 2.0f;
+        private const float Interval = 1.5f;
         private const float Windup = 0.8f;
         private const float DashDuration = 0.45f;
         private const float DashSpeed = 16f;

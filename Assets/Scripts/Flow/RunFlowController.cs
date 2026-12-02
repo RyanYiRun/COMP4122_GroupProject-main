@@ -361,9 +361,26 @@ namespace COMP4122.Flow
                 // Elite nodes pay their bounty up front, so taking the risky node is worth it.
                 wallet.Add(eliteBounty);
                 AppendMessage($"Elite bounty: +{eliteBounty} gold.");
-                for (int i = 0; i < 3; i++)
+
+                // Spread the three pill bugs over three different corners: bunched up they are
+                // easy to circle around, spread out they pinch the player from several sides.
+                Vector2[] corners =
                 {
-                    waveDirector.SpawnExtra(EliteStats());
+                    new Vector2(-7.4f, 3.9f),
+                    new Vector2(7.4f, 3.9f),
+                    new Vector2(7.4f, -3.9f),
+                    new Vector2(-7.4f, -3.9f)
+                };
+
+                int skipped = random.Next(corners.Length);
+                for (int i = 0; i < corners.Length; i++)
+                {
+                    if (i == skipped)
+                    {
+                        continue;
+                    }
+
+                    waveDirector.SpawnExtra(EliteStats(), corners[i]);
                 }
             }
             else if (node.Type == NodeType.Boss)

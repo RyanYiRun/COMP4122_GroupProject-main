@@ -135,6 +135,12 @@ namespace COMP4122.Combat
         /// <summary>Spawns one enemy with custom stats (elites, bosses) at the playfield edge.</summary>
         public Enemy SpawnExtra(EnemyStats stats)
         {
+            return SpawnExtra(stats, RandomEdgePosition());
+        }
+
+        /// <summary>Spawns one enemy with custom stats at an explicit position.</summary>
+        public Enemy SpawnExtra(EnemyStats stats, Vector2 position)
+        {
             Enemy enemy = enemies.Get();
             if (enemy == null)
             {
@@ -142,7 +148,7 @@ namespace COMP4122.Combat
             }
 
             enemy.Died += HandleEnemyDied;
-            enemy.Spawn(RandomEdgePosition(), stats, playerTransform, playerHealth, enemyHealthScale);
+            enemy.Spawn(position, stats, playerTransform, playerHealth, enemyHealthScale);
             return enemy;
         }
 
