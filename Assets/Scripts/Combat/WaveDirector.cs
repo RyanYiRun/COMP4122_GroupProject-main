@@ -305,15 +305,27 @@ namespace COMP4122.Combat
 
         private void SpawnEnemy()
         {
-            Enemy enemy = enemies.Get();
-            if (enemy == null)
+            // One spawn tick picks a type once and drops its whole group, so runners arrive in
+            // threes while the ranged elite arrives alone.
+            EnemyStats type = PickEnemyType();
+            if (type == null)
             {
                 return;
             }
 
-            enemy.Died += HandleEnemyDied;
+            int count = Mathf.Max(1, type.spawnCount);
             float waveScale = 1f + ((CurrentWave - 1) * 0.33f);
-            enemy.Spawn(RandomEdgePosition(), PickEnemyType(), playerTransform, playerHealth, enemyHealthScale * waveScale);
+            for (int i = 0; i < count; i++)
+            {
+                Enemy enemy = enemies.Get();
+                if (enemy == null)
+                {
+                    return;
+                }
+
+                enemy.Died += HandleEnemyDied;
+                enemy.Spawn(RandomEdgePosition(), type, playerTransform, playerHealth, enemyHealthScale * waveScale);
+            }
         }
 
         private EnemyStats PickEnemyType()

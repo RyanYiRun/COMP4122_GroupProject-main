@@ -29,7 +29,7 @@ namespace COMP4122.Combat
 
         [Header("Volley")]
         [SerializeField, Min(1)] private int projectilesPerShot = 1;
-        [SerializeField, Min(0f)] private float spreadDegrees = 12f;
+        [SerializeField, Min(0f)] private float spreadDegrees = 7f;
 
         private ComponentPool<Projectile> projectiles;
         private float cooldown;

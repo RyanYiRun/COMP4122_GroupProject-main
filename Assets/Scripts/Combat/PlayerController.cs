@@ -73,18 +73,6 @@ namespace COMP4122.Combat
             }
 
             bob.Bind(null);
-
-            // Second weapon. It stays locked until the run flow unlocks it (act 2 onward).
-            if (!TryGetComponent(out OrbitalBlades _))
-            {
-                gameObject.AddComponent<OrbitalBlades>();
-            }
-
-            // Third weapon: the shockwave ring, unlocked at act 3.
-            if (!TryGetComponent(out ShockwaveWeapon _))
-            {
-                gameObject.AddComponent<ShockwaveWeapon>();
-            }
         }
 
         private void Update()

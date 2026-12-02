@@ -44,6 +44,9 @@ namespace COMP4122.Combat
         [Tooltip("Seconds per walk frame for this archetype.")]
         public float frameSeconds = 0.09f;
 
+        [Tooltip("How many of this type spawn together on one spawn tick.")]
+        [Min(1)] public int spawnCount = 1;
+
         [Tooltip("Ranged elites walk the player down while shooting instead of only touching.")]
         public bool ranged;
 

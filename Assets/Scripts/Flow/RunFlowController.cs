@@ -256,21 +256,6 @@ namespace COMP4122.Flow
             current = null;
             visited.Clear();
 
-            // The orbital blades are the reward for clearing the first act's boss and the
-            // shockwave comes with the third act, so act 1 keeps its tuned boss fight.
-            if (controller != null)
-            {
-                if (controller.TryGetComponent(out OrbitalBlades blades))
-                {
-                    blades.SetUnlocked(Act >= 2);
-                }
-
-                if (controller.TryGetComponent(out ShockwaveWeapon shockwave))
-                {
-                    shockwave.SetUnlocked(Act >= 3);
-                }
-            }
-
             if (Act > meta.bestAct)
             {
                 meta.bestAct = Act;

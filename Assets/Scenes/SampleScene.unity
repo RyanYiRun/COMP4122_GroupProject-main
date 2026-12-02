@@ -798,7 +798,7 @@ MonoBehaviour:
   enemyCapacity: 300
   baseMaxAlive: 90
   maxAliveIncreasePerWave: 40
-  firstWaveSpawnInterval: 1.2
+  firstWaveSpawnInterval: 0.9
   spawnIntervalRampPerWave: 0.12
   enemyTypes:
   - id: grunt
@@ -818,6 +818,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 53d0dfd3df9b39443afc52ca78258aea, type: 3}
     - {fileID: 21300000, guid: ef78cf08b4c9a924f9484e38d547952c, type: 3}
     frameSeconds: 0.09
+    spawnCount: 2
     tint: {r: 1, g: 1, b: 1, a: 1}
     minWave: 1
     spawnWeight: 1
@@ -838,6 +839,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 68e4437ac46fda84dae69bbc21185ab7, type: 3}
     - {fileID: 21300000, guid: 25d9c3311a784694593b1ba703acb91b, type: 3}
     frameSeconds: 0.07
+    spawnCount: 3
     tint: {r: 1, g: 1, b: 1, a: 1}
     minWave: 1
     spawnWeight: 0.7
@@ -858,6 +860,7 @@ MonoBehaviour:
     - {fileID: 21300000, guid: bdffe7c86ba8cbc4699c9f8c50fab3a6, type: 3}
     - {fileID: 21300000, guid: c10c2984a51adeb429a23b66fb27176e, type: 3}
     frameSeconds: 0.11
+    spawnCount: 1
     ranged: 1
     shotInterval: 2
     shotSpeed: 4.5
