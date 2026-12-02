@@ -47,6 +47,9 @@ namespace COMP4122.Combat
         [Tooltip("How many of this type spawn together on one spawn tick.")]
         [Min(1)] public int spawnCount = 1;
 
+        [Tooltip("Elites with this set periodically wind up and charge the player.")]
+        public bool charges;
+
         [Tooltip("Ranged elites walk the player down while shooting instead of only touching.")]
         public bool ranged;
 
@@ -200,6 +203,11 @@ namespace COMP4122.Combat
             {
                 bossBrain.Stop();
             }
+
+            if (TryGetComponent(out ChargeSkill charge))
+            {
+                charge.Stop();
+            }
         }
 
         /// <summary>Initialises a pooled instance at the given world position.</summary>
@@ -243,6 +251,18 @@ namespace COMP4122.Combat
             if (isBoss)
             {
                 bossBrain.Begin(this);
+            }
+
+            // Charging elites get their own lightweight lunge skill.
+            if (!TryGetComponent(out ChargeSkill charge))
+            {
+                charge = gameObject.AddComponent<ChargeSkill>();
+            }
+
+            charge.enabled = activeStats.charges;
+            if (activeStats.charges)
+            {
+                charge.Begin(this);
             }
 
             if (cachedAnimator != null)

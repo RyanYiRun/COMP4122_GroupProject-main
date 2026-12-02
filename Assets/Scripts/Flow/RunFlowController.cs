@@ -36,11 +36,14 @@ namespace COMP4122.Flow
 
         [Header("Difficulty")]
         [SerializeField, Min(0.1f), Tooltip("Enemy health multiplier in act 1. 0.5 lets the starting wand kill grunts in one bolt.")]
-        [SerializeField, Min(0)] private int eliteBounty = 80;
         private float enemyHealthScaleAct1 = 0.5f;
 
         [SerializeField, Min(0f), Tooltip("Added to the enemy health multiplier for each act after the first.")]
         private float enemyHealthGrowthPerAct = 0.3f;
+
+        [SerializeField, Min(0)] private int eliteBounty = 80;
+        [SerializeField, Tooltip("Beetle sprite used by elite nodes.")]
+        private Sprite eliteBeetleSprite;
 
         [SerializeField, Range(0.1f, 1f), Tooltip("Multiplies all damage the player takes, before items and evolutions.")]
         private float playerDamageTakenScale = 0.7f;
@@ -427,9 +430,12 @@ namespace COMP4122.Flow
 
         private EnemyStats EliteStats()
         {
-            // The elite is its own archetype: it borrows the purple creature's walk frames so
-            // it does not look like a gold-tinted copy of the normal grunt.
+            // The elite is a beetle that charges the player; the sprite is authored in the
+            // inspector so the flow data stays free of asset references.
             EnemyStats brute = waveDirector != null ? waveDirector.FindEnemyType("brute") : null;
+            Sprite[] frames = eliteBeetleSprite != null
+                ? new[] { eliteBeetleSprite }
+                : brute != null ? brute.walkFrames : null;
             return new EnemyStats
             {
                 id = "elite",
@@ -443,9 +449,10 @@ namespace COMP4122.Flow
                 bodyRadius = 0.52f,
                 visualScale = 1.35f,
                 tint = Color.white,
-                walkFrames = brute != null ? brute.walkFrames : null,
-                frameSeconds = brute != null ? brute.frameSeconds : 0.11f,
-                spawnCount = 1
+                walkFrames = frames,
+                frameSeconds = 0.11f,
+                spawnCount = 1,
+                charges = true
             };
         }
 
