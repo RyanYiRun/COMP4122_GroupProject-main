@@ -110,6 +110,7 @@ namespace COMP4122.Flow
         private void Awake()
         {
             GameAudio.EnsureExists();
+            ArenaCameraFit.Install();
             waveDirector = FindObjectOfType<WaveDirector>();
             wallet = FindObjectOfType<CoinWallet>();
             health = FindObjectOfType<PlayerHealth>();

@@ -32,7 +32,7 @@ namespace COMP4122.Combat
         // Set any other entry back to 0.3-1.0 to bring that effect back.
         private static readonly float[] Gain =
         {
-            0.75f, // Shoot
+            0.1f, // Shoot
             0f,    // Hit
             0f,    // EnemyDie
             0f,    // PlayerHurt
@@ -41,7 +41,7 @@ namespace COMP4122.Combat
             0f,    // Slam
             0f     // Charge
         };
-        private const float MusicVolume = 0.16f;
+        private const float MusicVolume = 0.26f;
 
         private readonly float[] nextAllowed = new float[8];
         private AudioSource[] sources;
