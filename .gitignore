@@ -37,3 +37,6 @@ Assets/Screenshots/
 
 # Unused local assets
 Assets/UnusedAssets/**
+
+# Packaged builds shared out of band
+*.zip
