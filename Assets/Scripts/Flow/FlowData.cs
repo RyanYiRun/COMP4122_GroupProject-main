@@ -165,8 +165,6 @@ namespace COMP4122.Flow
                 new[] { StatModifier.Add(StatId.ProjectilesPerShot, 1f), StatModifier.Mul(StatId.Damage, 0.85f) }),
             new ShopItemDef("iron_skin", "Iron Skin", "Take 15% less damage.", 60, 0f,
                 new[] { StatModifier.Mul(StatId.DamageTaken, 0.85f) }, "iron_skin"),
-            new ShopItemDef("elixir", "Grand Elixir", "Restore 60 health, +10 max health.", 55, 60f,
-                new[] { StatModifier.Add(StatId.MaxHealth, 10f) }, "elixir"),
         };
 
         public const string BaseEvolutionId = "base_wand";
@@ -212,7 +210,6 @@ namespace COMP4122.Flow
         public static readonly AchievementDef[] Achievements =
         {
             new AchievementDef("iron_skin", "Defeat a boss: Iron Skin joins the shop.", MetaCounter.BossesDefeated, 1),
-            new AchievementDef("elixir", "Reach act 2: Grand Elixir joins the shop.", MetaCounter.BestAct, 2),
             new AchievementDef("storm", "Win a run: the Storm Wand branch unlocks.", MetaCounter.RunsWon, 1),
         };
 

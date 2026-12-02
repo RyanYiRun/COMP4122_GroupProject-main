@@ -77,6 +77,12 @@ namespace COMP4122.Combat
                 }
 
                 Enemy enemy = active[i];
+                // The boss drives its own movement; the crowd must never shove it off course.
+                if (enemy.IsBoss)
+                {
+                    continue;
+                }
+
                 enemy.transform.position = (Vector2)enemy.transform.position + push;
             }
 
@@ -105,6 +111,11 @@ namespace COMP4122.Combat
             for (int i = 0; i < count; i++)
             {
                 Enemy enemy = active[i];
+                if (enemy.IsBoss)
+                {
+                    continue;
+                }
+
                 Vector2 delta = (Vector2)enemy.transform.position - playerPosition;
                 float minDistance = playerRadius + enemy.BodyRadius;
                 float sqr = delta.sqrMagnitude;

@@ -421,8 +421,11 @@ namespace COMP4122.Flow
             }
         }
 
-        private static EnemyStats EliteStats()
+        private EnemyStats EliteStats()
         {
+            // The elite is its own archetype: it borrows the purple creature's walk frames so
+            // it does not look like a gold-tinted copy of the normal grunt.
+            EnemyStats brute = waveDirector != null ? waveDirector.FindEnemyType("brute") : null;
             return new EnemyStats
             {
                 id = "elite",
@@ -433,9 +436,12 @@ namespace COMP4122.Flow
                 attackInterval = 0.9f,
                 knockbackResistance = 0.6f,
                 coinReward = 12,
-                bodyRadius = 0.45f,
-                visualScale = 1.05f,
-                tint = new Color32(240, 200, 60, 255)
+                bodyRadius = 0.52f,
+                visualScale = 1.35f,
+                tint = Color.white,
+                walkFrames = brute != null ? brute.walkFrames : null,
+                frameSeconds = brute != null ? brute.frameSeconds : 0.11f,
+                spawnCount = 1
             };
         }
 

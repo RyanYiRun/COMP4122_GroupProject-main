@@ -10,7 +10,6 @@ namespace COMP4122.Combat
     [DisallowMultipleComponent]
     public sealed class BossController : MonoBehaviour
     {
-        private const float FarThreshold = 4.5f;
         private const float SkillCooldown = 1.6f;
         private const float ChargeWindup = 0.5f;
         private const float ChargeDuration = 0.35f;
@@ -20,7 +19,7 @@ namespace COMP4122.Combat
         private const float SlamWindup = 0.7f;
         private const float JumpDuration = 0.5f;
         private const float SlamRecovery = 0.9f;
-        private const float SlamRadius = 3.2f;
+        private const float SlamRadius = 2.6f;
         private const float RingExpandDuration = 0.4f;
         private const float SlamDamage = 10f;
         private const float HitRadius = 0.9f;
@@ -160,6 +159,7 @@ namespace COMP4122.Combat
 
                 case State.Charging:
                     transform.position += (Vector3)(chargeDirection * (ChargeSpeed * dt));
+                    PushCrowdAside(dt);
                     if (!chargeHit && Vector2.Distance(transform.position, player.position) <= HitRadius)
                     {
                         chargeHit = true;
@@ -242,14 +242,8 @@ namespace COMP4122.Combat
 
         private void ChooseSkill()
         {
-            float distance = Vector2.Distance(transform.position, player.position);
-            if (distance > FarThreshold)
-            {
-                // Far away: close the gap with the jump slam.
-                StartSlam();
-                return;
-            }
-
+            // The arena is small, so the boss simply alternates the two skills instead of
+            // picking by distance.
             if (nextIsCharge)
             {
                 StartCharge();
@@ -260,6 +254,33 @@ namespace COMP4122.Combat
             }
 
             nextIsCharge = !nextIsCharge;
+        }
+
+        /// <summary>Shoves regular enemies out of the charge path so the boss is never blocked by the crowd.</summary>
+        private void PushCrowdAside(float dt)
+        {
+            Vector2 bossPosition = transform.position;
+            var active = Enemy.Active;
+            for (int i = 0; i < active.Count; i++)
+            {
+                Enemy other = active[i];
+                if (other == null || !other.IsAlive || other.IsBoss)
+                {
+                    continue;
+                }
+
+                Vector2 delta = (Vector2)other.transform.position - bossPosition;
+                float minDistance = 1.1f + other.BodyRadius;
+                float sqr = delta.sqrMagnitude;
+                if (sqr >= minDistance * minDistance)
+                {
+                    continue;
+                }
+
+                Vector2 direction = sqr > 0.000001f ? delta.normalized : (Vector2)chargeDirection;
+                float overlap = minDistance - Mathf.Sqrt(sqr);
+                other.transform.position = (Vector2)other.transform.position + (direction * (overlap * 8f * dt));
+            }
         }
 
         private void StartCharge()

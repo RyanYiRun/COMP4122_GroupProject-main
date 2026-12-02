@@ -328,6 +328,26 @@ namespace COMP4122.Combat
             }
         }
 
+        /// <summary>Returns the authored archetype with the given id, or null when there is none.</summary>
+        public EnemyStats FindEnemyType(string id)
+        {
+            if (enemyTypes == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < enemyTypes.Length; i++)
+            {
+                EnemyStats stats = enemyTypes[i];
+                if (stats != null && stats.id == id)
+                {
+                    return stats;
+                }
+            }
+
+            return null;
+        }
+
         private EnemyStats PickEnemyType()
         {
             if (enemyTypes == null || enemyTypes.Length == 0)
