@@ -10,7 +10,8 @@ namespace COMP4122.Combat
     public sealed class ChargeSkill : MonoBehaviour
     {
         private const float Interval = 1.5f;
-        private const float CooldownJitter = 0.2f;
+        private const float CooldownJitter = 0.8f;
+        private const float FirstCooldown = 0.5f;
         private const float Windup = 0.8f;
         private const float DashDuration = 0.45f;
         private const float DashSpeed = 16f;
@@ -49,7 +50,7 @@ namespace COMP4122.Combat
 
             state = State.Ready;
             timer = 0f;
-            cooldown = NextCooldown();
+            cooldown = FirstCooldown;
             if (body != null)
             {
                 body.color = Color.white;
