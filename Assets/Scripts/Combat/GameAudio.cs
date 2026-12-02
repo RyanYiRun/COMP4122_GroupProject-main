@@ -32,7 +32,7 @@ namespace COMP4122.Combat
         // Set any other entry back to 0.3-1.0 to bring that effect back.
         private static readonly float[] Gain =
         {
-            0.45f, // Shoot
+            0.75f, // Shoot
             0f,    // Hit
             0f,    // EnemyDie
             0f,    // PlayerHurt
