@@ -28,8 +28,19 @@ namespace COMP4122.Combat
         private const int SourceCount = 8;
         private const float SfxVolume = 0.55f;
 
-        // Per-effect gain: shots and coins fire often, so they sit well under the rest.
-        private static readonly float[] Gain = { 0.40f, 0.45f, 0.60f, 0.85f, 0.40f, 0.45f, 1.00f, 0.70f };
+        // Per-effect gain. The current mix is deliberately minimal: the wand and the music only.
+        // Set any other entry back to 0.3-1.0 to bring that effect back.
+        private static readonly float[] Gain =
+        {
+            0.38f, // Shoot
+            0f,    // Hit
+            0f,    // EnemyDie
+            0f,    // PlayerHurt
+            0f,    // Coin
+            0f,    // Click
+            0f,    // Slam
+            0f     // Charge
+        };
         private const float MusicVolume = 0.22f;
 
         private readonly float[] nextAllowed = new float[8];
