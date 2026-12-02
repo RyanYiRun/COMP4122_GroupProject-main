@@ -26,14 +26,39 @@ namespace COMP4122.Flow
         private static void ApplySaved()
         {
             AudioListener.volume = Volume;
-            if (PlayerPrefs.HasKey(WidthKey))
+            if (Fullscreen)
             {
-                Screen.SetResolution(Resolution.x, Resolution.y, Fullscreen);
+                // Fullscreen always takes the panel's native size. Reusing a saved window size
+                // here is what produced a letterboxed, upscaled picture on a different monitor.
+                ApplyNativeFullscreen();
             }
-            else if (PlayerPrefs.HasKey(FullscreenKey))
+            else if (PlayerPrefs.HasKey(WidthKey))
             {
-                Screen.fullScreen = Fullscreen;
+                Screen.SetResolution(Resolution.x, Resolution.y, FullScreenMode.Windowed);
             }
+        }
+
+        /// <summary>Sizes the window to the display and enters windowed fullscreen.</summary>
+        private static void ApplyNativeFullscreen()
+        {
+            // systemWidth/Height is the panel's own size; Screen.currentResolution reports the
+            // mode the engine is already in, which may be the small one we are trying to leave.
+            Vector2Int native = NativeDisplaySize();
+            Screen.SetResolution(native.x, native.y, FullScreenMode.FullScreenWindow);
+        }
+
+        private static Vector2Int NativeDisplaySize()
+        {
+            int width = Display.main.systemWidth;
+            int height = Display.main.systemHeight;
+            if (width <= 0 || height <= 0)
+            {
+                Resolution fallback = Screen.currentResolution;
+                width = fallback.width;
+                height = fallback.height;
+            }
+
+            return new Vector2Int(width, height);
         }
 
         public static void SetVolume(float volume)
@@ -46,14 +71,30 @@ namespace COMP4122.Flow
 
         public static void SetFullscreen(bool fullscreen)
         {
-            Screen.fullScreen = fullscreen;
+            if (fullscreen)
+            {
+                ApplyNativeFullscreen();
+            }
+            else
+            {
+                Screen.fullScreenMode = FullScreenMode.Windowed;
+            }
+
             PlayerPrefs.SetInt(FullscreenKey, fullscreen ? 1 : 0);
             PlayerPrefs.Save();
         }
 
         public static void SetResolution(int width, int height)
         {
-            Screen.SetResolution(width, height, Fullscreen);
+            if (Fullscreen)
+            {
+                ApplyNativeFullscreen();
+            }
+            else
+            {
+                Screen.SetResolution(width, height, FullScreenMode.Windowed);
+            }
+
             PlayerPrefs.SetInt(WidthKey, width);
             PlayerPrefs.SetInt(HeightKey, height);
             PlayerPrefs.Save();

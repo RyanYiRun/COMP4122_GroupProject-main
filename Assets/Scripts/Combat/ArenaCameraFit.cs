@@ -16,6 +16,8 @@ namespace COMP4122.Combat
         private const float HalfHeight = 5.4f;
 
         private Camera cachedCamera;
+        private int frames;
+        private bool logged;
 
         /// <summary>Adds the fit to the main camera once per run.</summary>
         public static void Install()
@@ -37,6 +39,21 @@ namespace COMP4122.Combat
 
         private void Update()
         {
+            frames++;
+
+            // The engine applies its own stored resolution after BeforeSceneLoad has run, so a
+            // fullscreen build can still come up at a small size. Re-assert the native size on
+            // the first few frames, then report what actually stuck.
+            if (frames <= 3)
+            {
+                int w = Display.main.systemWidth;
+                int h = Display.main.systemHeight;
+                if (w > 0 && h > 0 && (Screen.width != w || Screen.height != h))
+                {
+                    Screen.SetResolution(w, h, FullScreenMode.FullScreenWindow);
+                }
+            }
+
             Apply();
         }
 
@@ -55,6 +72,7 @@ namespace COMP4122.Combat
 
             float needed = HalfWidth / aspect;
             cachedCamera.orthographicSize = Mathf.Max(HalfHeight, needed);
+
         }
     }
 }
