@@ -193,6 +193,13 @@ namespace COMP4122.Combat
         private void OnDisable()
         {
             ActiveEnemies.Remove(this);
+
+            // The slam warning and ring are separate root objects, so they must be hidden here
+            // too: a boss that dies mid-skill is deactivated without going through Despawn.
+            if (TryGetComponent(out BossController bossBrain))
+            {
+                bossBrain.Stop();
+            }
         }
 
         /// <summary>Initialises a pooled instance at the given world position.</summary>

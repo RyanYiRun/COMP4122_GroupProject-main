@@ -11,7 +11,7 @@ namespace COMP4122.Combat
     {
         [Header("Targeting")]
         [SerializeField, Min(0.1f)] private float range = 9f;
-        [SerializeField, Min(0.05f)] private float fireInterval = 0.3f;
+        [SerializeField, Min(0.05f)] private float fireInterval = 0.45f;
 
         [Header("Projectile")]
         [SerializeField] private Projectile projectilePrefab;

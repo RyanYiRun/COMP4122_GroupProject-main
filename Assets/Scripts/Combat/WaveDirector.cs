@@ -313,7 +313,7 @@ namespace COMP4122.Combat
                 return;
             }
 
-            int count = Mathf.Max(1, type.spawnCount);
+            int count = Mathf.Clamp(1 + ((CurrentWave - 1) / 2), 1, Mathf.Max(1, type.spawnCount));
             float waveScale = 1f + ((CurrentWave - 1) * 0.33f);
             for (int i = 0; i < count; i++)
             {

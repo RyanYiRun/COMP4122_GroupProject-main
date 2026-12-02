@@ -798,11 +798,11 @@ MonoBehaviour:
   enemyCapacity: 300
   baseMaxAlive: 90
   maxAliveIncreasePerWave: 40
-  firstWaveSpawnInterval: 1.5
+  firstWaveSpawnInterval: 1.8
   spawnIntervalRampPerWave: 0.12
   enemyTypes:
   - id: grunt
-    maxHealth: 3
+    maxHealth: 4
     moveSpeed: 2.4
     contactDamage: 5
     contactRange: 0.75
@@ -823,7 +823,7 @@ MonoBehaviour:
     minWave: 1
     spawnWeight: 1
   - id: runner
-    maxHealth: 1
+    maxHealth: 1.9
     moveSpeed: 3.8
     contactDamage: 3
     contactRange: 0.75
