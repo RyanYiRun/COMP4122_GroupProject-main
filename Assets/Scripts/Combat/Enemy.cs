@@ -38,6 +38,12 @@ namespace COMP4122.Combat
 
         public Color tint = new Color(0.91f, 0.36f, 0.36f, 1f);
 
+        [Tooltip("Per-archetype walk frames. When set they replace the shared Animator cycle, so each enemy type keeps its own creature and its own animation.")]
+        public Sprite[] walkFrames;
+
+        [Tooltip("Seconds per walk frame for this archetype.")]
+        public float frameSeconds = 0.09f;
+
         [Min(1)] public int minWave = 1;
 
         [Min(0.01f)] public float spawnWeight = 1f;
@@ -90,6 +96,9 @@ namespace COMP4122.Combat
         private float bossAnimationTimer;
         private int bossFrameIndex;
         private bool isBoss;
+        private bool useFrameCycle;
+        private float walkTimer;
+        private int walkFrameIndex;
         private Transform target;
         private PlayerHealth playerHealth;
         private EnemyStats activeStats;
@@ -180,6 +189,13 @@ namespace COMP4122.Combat
             dead = false;
             spawned = true;
             isBoss = activeStats.id == "boss";
+            // A per-type sprite replaces the shared walk cycle; the three frames in that cycle
+            // are three different creatures, which made every enemy look like a squirming grub.
+            // Per-type walk frames replace the shared Animator cycle so each archetype keeps
+            // its own creature while still animating.
+            useFrameCycle = !isBoss && activeStats.walkFrames != null && activeStats.walkFrames.Length > 0;
+            walkTimer = 0f;
+            walkFrameIndex = 0;
             bossAnimationTimer = 0f;
             bossFrameIndex = 0;
             position = ClampToPlayfield(worldPosition);
@@ -191,8 +207,8 @@ namespace COMP4122.Combat
             if (cachedAnimator != null)
             {
                 bool animatorWasDisabled = !cachedAnimator.enabled;
-                cachedAnimator.enabled = !isBoss;
-                if (!isBoss)
+                cachedAnimator.enabled = !isBoss && !useFrameCycle;
+                if (!isBoss && !useFrameCycle)
                 {
                     if (animatorWasDisabled)
                     {
@@ -219,6 +235,10 @@ namespace COMP4122.Combat
                     {
                         Debug.LogError("Boss enemy requires boss walk sprites.", this);
                     }
+                }
+                else if (useFrameCycle)
+                {
+                    bodyRenderer.sprite = activeStats.walkFrames[0];
                 }
                 else if (defaultSprite != null)
                 {
@@ -250,6 +270,7 @@ namespace COMP4122.Combat
             spawned = false;
             dead = true;
             isBoss = false;
+            useFrameCycle = false;
             target = null;
             playerHealth = null;
             knockbackVelocity = Vector2.zero;
@@ -313,6 +334,10 @@ namespace COMP4122.Combat
             {
                 UpdateBossAnimation(isMoving);
             }
+            else if (useFrameCycle)
+            {
+                UpdateWalkFrames(isMoving);
+            }
             else if (cachedAnimator != null && cachedAnimator.enabled)
             {
                 cachedAnimator.SetBool(IsMovingParameter, isMoving);
@@ -359,6 +384,34 @@ namespace COMP4122.Combat
             }
 
             bodyRenderer.sprite = bossWalkFrames[bossFrameIndex];
+        }
+
+        /// <summary>Walks the archetype's own frames, so each enemy type has its own creature and motion.</summary>
+        private void UpdateWalkFrames(bool isMoving)
+        {
+            Sprite[] frames = activeStats != null ? activeStats.walkFrames : null;
+            if (bodyRenderer == null || frames == null || frames.Length == 0)
+            {
+                return;
+            }
+
+            if (!isMoving)
+            {
+                walkTimer = 0f;
+                walkFrameIndex = 0;
+                bodyRenderer.sprite = frames[0];
+                return;
+            }
+
+            walkTimer += Time.deltaTime;
+            float step = Mathf.Max(0.02f, activeStats.frameSeconds);
+            while (walkTimer >= step)
+            {
+                walkTimer -= step;
+                walkFrameIndex = (walkFrameIndex + 1) % frames.Length;
+            }
+
+            bodyRenderer.sprite = frames[walkFrameIndex];
         }
 
         private void UpdateBossHealthBar()

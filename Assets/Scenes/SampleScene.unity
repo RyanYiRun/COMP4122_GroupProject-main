@@ -796,15 +796,15 @@ MonoBehaviour:
   enemyPrefab: {fileID: 4813525876168691234, guid: 9c5664c715adac54bb165f06ef0adc5f, type: 3}
   enemyPrewarm: 240
   enemyCapacity: 300
-  baseMaxAlive: 90
-  maxAliveIncreasePerWave: 40
-  firstWaveSpawnInterval: 0.95
-  spawnIntervalRampPerWave: 0.12
+  baseMaxAlive: 30
+  maxAliveIncreasePerWave: 6
+  firstWaveSpawnInterval: 1.2
+  spawnIntervalRampPerWave: 0.04
   enemyTypes:
   - id: grunt
     maxHealth: 3
     moveSpeed: 2.4
-    contactDamage: 5
+    contactDamage: 4
     contactRange: 0.75
     attackInterval: 0.8
     knockbackResistance: 0
@@ -812,13 +812,19 @@ MonoBehaviour:
     coinReward: 1
     bodyRadius: 0.3
     visualScale: 0.6
-    tint: {r: 0.9098039, g: 0.3647059, b: 0.3647059, a: 1}
+    walkFrames:
+    - {fileID: 21300000, guid: efa9e0ff07e31e34fb5eedc1e2e30cdf, type: 3}
+    - {fileID: 21300000, guid: d152a8c744b36ec468f05681648b15e3, type: 3}
+    - {fileID: 21300000, guid: 53d0dfd3df9b39443afc52ca78258aea, type: 3}
+    - {fileID: 21300000, guid: ef78cf08b4c9a924f9484e38d547952c, type: 3}
+    frameSeconds: 0.09
+    tint: {r: 1, g: 1, b: 1, a: 1}
     minWave: 1
     spawnWeight: 1
   - id: runner
     maxHealth: 1
     moveSpeed: 3.8
-    contactDamage: 3
+    contactDamage: 2
     contactRange: 0.75
     attackInterval: 0.7
     knockbackResistance: 0
@@ -826,13 +832,19 @@ MonoBehaviour:
     coinReward: 1
     bodyRadius: 0.24
     visualScale: 0.45
-    tint: {r: 0.9490196, g: 0.6627451, b: 0.23137255, a: 1}
+    walkFrames:
+    - {fileID: 21300000, guid: fae1d682b2cdbe8498f14cf57e84b7f8, type: 3}
+    - {fileID: 21300000, guid: 13fc25a074f865c4dbbfb2150e093541, type: 3}
+    - {fileID: 21300000, guid: 68e4437ac46fda84dae69bbc21185ab7, type: 3}
+    - {fileID: 21300000, guid: 25d9c3311a784694593b1ba703acb91b, type: 3}
+    frameSeconds: 0.07
+    tint: {r: 1, g: 1, b: 1, a: 1}
     minWave: 1
     spawnWeight: 0.7
   - id: brute
     maxHealth: 8
     moveSpeed: 1.5
-    contactDamage: 9
+    contactDamage: 7
     contactRange: 0.9
     attackInterval: 1.1
     knockbackResistance: 0
@@ -840,7 +852,13 @@ MonoBehaviour:
     coinReward: 3
     bodyRadius: 0.45
     visualScale: 1
-    tint: {r: 0.63529414, g: 0.29411766, b: 0.7882353, a: 1}
+    walkFrames:
+    - {fileID: 21300000, guid: a95bc49fc8f0e784eac4cb04b5f4ada7, type: 3}
+    - {fileID: 21300000, guid: 4d965007382e70747aca623967376e65, type: 3}
+    - {fileID: 21300000, guid: bdffe7c86ba8cbc4699c9f8c50fab3a6, type: 3}
+    - {fileID: 21300000, guid: c10c2984a51adeb429a23b66fb27176e, type: 3}
+    frameSeconds: 0.11
+    tint: {r: 1, g: 1, b: 1, a: 1}
     minWave: 2
     spawnWeight: 0.35
   spawnMargin: 1.5

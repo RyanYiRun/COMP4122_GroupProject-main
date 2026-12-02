@@ -38,6 +38,8 @@ namespace COMP4122.Combat
         {
             onlyTarget = target;
             cachedTransform.position = origin;
+            // Point the bolt along its travel so the stretched sprite reads as a shot.
+            cachedTransform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
             velocity = direction * speed;
             damage = projectileDamage;
             knockback = knockbackImpulse;

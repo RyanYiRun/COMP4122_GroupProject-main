@@ -218,10 +218,10 @@ namespace COMP4122.Combat
 
             if (progress < 0.67f)
             {
-                return Mathf.Lerp(1f, 2f, (progress - 0.25f) / 0.42f);
+                return Mathf.Lerp(1f, 1.45f, (progress - 0.25f) / 0.42f);
             }
 
-            return progress < 0.92f ? 2.5f : 0f;
+            return progress < 0.92f ? 1.7f : 0f;
         }
 
         private float CurrentSpawnInterval()
