@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace COMP4122.Combat
 {
@@ -69,6 +69,7 @@ namespace COMP4122.Combat
             if (enemy != null)
             {
                 enemy.ChasePaused = false;
+                enemy.SpriteOverride = null;
             }
 
             transform.localScale = new Vector3(restScale, restScale, 1f);
@@ -109,6 +110,7 @@ namespace COMP4122.Combat
                         state = State.Dashing;
                         timer = 0f;
                         hit = false;
+                        enemy.SpriteOverride = null;
                         if (body != null)
                         {
                             body.color = new Color(1f, 0.6f, 0.4f);
@@ -157,6 +159,13 @@ namespace COMP4122.Combat
             enemy.ChasePaused = true;
             direction = ((Vector2)player.position - (Vector2)transform.position).normalized;
             transform.localScale = new Vector3(restScale * 1.12f, restScale * 0.88f, 1f);
+
+            // The pill bug curls into a ball while it winds up.
+            Sprite telegraph = enemy.Stats != null ? enemy.Stats.telegraphSprite : null;
+            if (telegraph != null)
+            {
+                enemy.SpriteOverride = telegraph;
+            }
         }
 
         private void PushCrowdAside(float dt)

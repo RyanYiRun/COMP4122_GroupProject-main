@@ -42,8 +42,10 @@ namespace COMP4122.Flow
         private float enemyHealthGrowthPerAct = 0.3f;
 
         [SerializeField, Min(0)] private int eliteBounty = 80;
-        [SerializeField, Tooltip("Beetle sprite used by elite nodes.")]
-        private Sprite eliteBeetleSprite;
+        [SerializeField, Tooltip("Walk frames used by elite nodes (pill bug).")]
+        private Sprite[] eliteWalkFrames;
+        [SerializeField, Tooltip("Curled frame shown while the elite winds up its charge.")]
+        private Sprite eliteCurlSprite;
 
         [SerializeField, Range(0.1f, 1f), Tooltip("Multiplies all damage the player takes, before items and evolutions.")]
         private float playerDamageTakenScale = 0.7f;
@@ -430,11 +432,11 @@ namespace COMP4122.Flow
 
         private EnemyStats EliteStats()
         {
-            // The elite is a beetle that charges the player; the sprite is authored in the
-            // inspector so the flow data stays free of asset references.
+            // The elite is a pill bug that curls up and charges the player. The frames are
+            // authored in the inspector so the flow data stays free of asset references.
             EnemyStats brute = waveDirector != null ? waveDirector.FindEnemyType("brute") : null;
-            Sprite[] frames = eliteBeetleSprite != null
-                ? new[] { eliteBeetleSprite }
+            Sprite[] frames = eliteWalkFrames != null && eliteWalkFrames.Length > 0
+                ? eliteWalkFrames
                 : brute != null ? brute.walkFrames : null;
             return new EnemyStats
             {
@@ -450,9 +452,10 @@ namespace COMP4122.Flow
                 visualScale = 1.35f,
                 tint = Color.white,
                 walkFrames = frames,
-                frameSeconds = 0.11f,
+                frameSeconds = 0.12f,
                 spawnCount = 1,
-                charges = true
+                charges = true,
+                telegraphSprite = eliteCurlSprite
             };
         }
 

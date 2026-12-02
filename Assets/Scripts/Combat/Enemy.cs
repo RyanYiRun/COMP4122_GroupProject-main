@@ -50,6 +50,9 @@ namespace COMP4122.Combat
         [Tooltip("Elites with this set periodically wind up and charge the player.")]
         public bool charges;
 
+        [Tooltip("Pose shown while a charge winds up (elite pill bug curls into a ball).")]
+        public Sprite telegraphSprite;
+
         [Tooltip("Ranged elites walk the player down while shooting instead of only touching.")]
         public bool ranged;
 
@@ -148,6 +151,9 @@ namespace COMP4122.Combat
         public Transform ChaseTarget => target;
 
         public PlayerHealth PlayerTarget => playerHealth;
+
+        /// <summary>Pins the body sprite while a skill plays; null restores the walk animation.</summary>
+        public Sprite SpriteOverride { get; set; }
 
         public float BodyRadius => activeStats != null ? activeStats.bodyRadius : bodyRadius;
 
@@ -470,6 +476,13 @@ namespace COMP4122.Combat
             Sprite[] frames = activeStats != null ? activeStats.walkFrames : null;
             if (bodyRenderer == null || frames == null || frames.Length == 0)
             {
+                return;
+            }
+
+            // Skills can pin a pose (the elite curls up before it charges).
+            if (SpriteOverride != null)
+            {
+                bodyRenderer.sprite = SpriteOverride;
                 return;
             }
 
