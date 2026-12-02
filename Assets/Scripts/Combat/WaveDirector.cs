@@ -16,8 +16,8 @@ namespace COMP4122.Combat
         [Header("Run structure")]
         [SerializeField, Min(1)] private int totalWaves = 3;
         [SerializeField, Min(5f)] private float firstWaveDuration = 30f;
-        [SerializeField, Min(0f)] private float waveDurationGrowth = 15f;
-        [SerializeField, Min(5f)] private float maxWaveDuration = 120f;
+        [SerializeField, Min(0f)] private float waveDurationGrowth = 10f;
+        [SerializeField, Min(5f)] private float maxWaveDuration = 60f;
         [SerializeField, Min(0f)] private float restBetweenWaves = 4f;
 
         [Header("Enemies")]
@@ -70,6 +70,7 @@ namespace COMP4122.Combat
         private Transform playerTransform;
         private float waveTimer;
         private float waveDuration = 1f;
+        private const float MinimumSpawnInterval = 0.5f;
         private float spawnTimer;
         private float restTimer;
         private bool waveActive;
@@ -88,6 +89,13 @@ namespace COMP4122.Combat
             if (playerHealth == null)
             {
                 playerHealth = FindObjectOfType<PlayerHealth>();
+            }
+
+            // Ranged archetypes share one prewarmed bullet pool, created here so nothing is
+            // instantiated while a wave is running.
+            if (EnemyBulletPool.Instance == null)
+            {
+                EnemyBulletPool.Create(transform);
             }
 
             if (wallet == null)
@@ -166,6 +174,12 @@ namespace COMP4122.Combat
 
         private void Update()
         {
+            if (Input.GetKeyDown(KeyCode.F9))
+            {
+                FinishWaveForTesting();
+                return;
+            }
+
             if (RunComplete || !enabled)
             {
                 return;
@@ -194,7 +208,9 @@ namespace COMP4122.Combat
             float pace = SpawnPace(1f - (waveTimer / waveDuration));
             if (pace > 0f && spawnTimer <= 0f && Enemy.Active.Count < maxAlive)
             {
-                spawnTimer = CurrentSpawnInterval() / pace;
+                // The wave ramp and the pace multiplier may stack; never spawn faster than
+                // one enemy every half second, so a full screen stays readable.
+                spawnTimer = Mathf.Max(MinimumSpawnInterval, CurrentSpawnInterval() / pace);
                 SpawnEnemy();
             }
 
@@ -218,10 +234,22 @@ namespace COMP4122.Combat
 
             if (progress < 0.67f)
             {
-                return Mathf.Lerp(1f, 1.45f, (progress - 0.25f) / 0.42f);
+                return Mathf.Lerp(1f, 2f, (progress - 0.25f) / 0.42f);
             }
 
-            return progress < 0.92f ? 1.7f : 0f;
+            return progress < 0.92f ? 2.5f : 0f;
+        }
+
+        /// <summary>Developer shortcut: F9 ends the current fight immediately so a level can be skipped while testing.</summary>
+        private void FinishWaveForTesting()
+        {
+            if (!waveActive)
+            {
+                return;
+            }
+
+            Debug.Log($"[WaveDirector] F9: ending wave {CurrentWave} for testing.", this);
+            EndWave();
         }
 
         private float CurrentSpawnInterval()

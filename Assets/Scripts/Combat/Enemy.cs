@@ -44,6 +44,18 @@ namespace COMP4122.Combat
         [Tooltip("Seconds per walk frame for this archetype.")]
         public float frameSeconds = 0.09f;
 
+        [Tooltip("Ranged elites walk the player down while shooting instead of only touching.")]
+        public bool ranged;
+
+        [Tooltip("Seconds between shots for a ranged archetype.")]
+        public float shotInterval = 2f;
+
+        [Tooltip("Enemy bullet speed in world units per second.")]
+        public float shotSpeed = 4.5f;
+
+        [Tooltip("Damage per enemy bullet.")]
+        public float shotDamage = 4f;
+
         [Min(1)] public int minWave = 1;
 
         [Min(0.01f)] public float spawnWeight = 1f;
@@ -106,6 +118,7 @@ namespace COMP4122.Combat
         private Vector2 knockbackVelocity;
         private float currentHealth;
         private float nextAttackTime;
+        private float nextShotTime;
         private float flashUntil;
         private Color baseColor;
         private bool spawned;
@@ -185,6 +198,7 @@ namespace COMP4122.Combat
             playerHealth = chaseHealth;
             knockbackVelocity = Vector2.zero;
             nextAttackTime = 0f;
+            nextShotTime = Time.time + Mathf.Max(0.2f, activeStats.shotInterval);
             flashUntil = 0f;
             dead = false;
             spawned = true;
@@ -308,6 +322,17 @@ namespace COMP4122.Combat
                 {
                     nextAttackTime = Time.time + activeStats.attackInterval;
                     playerHealth.TakeDamage(activeStats.contactDamage);
+                }
+            }
+
+            if (activeStats.ranged && playerHealth != null && !playerHealth.IsDead && Time.time >= nextShotTime)
+            {
+                nextShotTime = Time.time + Mathf.Max(0.2f, activeStats.shotInterval);
+                Vector2 shotDirection = (Vector2)playerHealth.transform.position - position;
+                if (shotDirection.sqrMagnitude > 0.001f)
+                {
+                    EnemyBulletPool.Fire(position, shotDirection.normalized, activeStats.shotSpeed,
+                        activeStats.shotDamage, 6f, playerHealth);
                 }
             }
 

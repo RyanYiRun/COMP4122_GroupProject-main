@@ -115,7 +115,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 715245902dc4ec649a782f0aa27b5c58, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maximumHealth: 120
+  maximumHealth: 100
   invulnerabilityDuration: 0.5
 --- !u!114 &1592430015776786281
 MonoBehaviour:
@@ -130,10 +130,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   range: 9
-  fireInterval: 0.3
+  fireInterval: 0.35
   projectilePrefab: {fileID: 3412501572256078399, guid: fa9ebfe2338d393439ececff94d30a81, type: 3}
-  projectileSpeed: 18
-  damage: 3
+  projectileSpeed: 15
+  damage: 2
   knockback: 4
   projectileLifetime: 1.2
   projectilePrewarm: 64

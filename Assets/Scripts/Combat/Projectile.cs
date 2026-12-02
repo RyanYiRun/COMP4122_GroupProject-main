@@ -11,6 +11,10 @@ namespace COMP4122.Combat
     public sealed class Projectile : MonoBehaviour
     {
         [SerializeField, Min(0.01f)] private float hitRadius = 0.18f;
+        [SerializeField, Tooltip("Optional; when empty the renderer is found on this object and gets the round bullet look.")]
+        private SpriteRenderer bodyRenderer;
+
+        private static Sprite sharedBulletSprite;
 
         private Action<Projectile> releaseToPool;
         private Transform cachedTransform;
@@ -26,6 +30,22 @@ namespace COMP4122.Combat
         private void Awake()
         {
             cachedTransform = transform;
+            if (bodyRenderer == null)
+            {
+                bodyRenderer = GetComponent<SpriteRenderer>();
+            }
+
+            if (bodyRenderer != null)
+            {
+                // Round yellow shot with a black rim, drawn in code so the player and enemy
+                // bullets stay visually consistent.
+                if (sharedBulletSprite == null)
+                {
+                    sharedBulletSprite = BulletSpriteFactory.CreateCircle(new Color(1f, 0.86f, 0.2f));
+                }
+
+                bodyRenderer.sprite = sharedBulletSprite;
+            }
         }
 
         public void Bind(Action<Projectile> release)
